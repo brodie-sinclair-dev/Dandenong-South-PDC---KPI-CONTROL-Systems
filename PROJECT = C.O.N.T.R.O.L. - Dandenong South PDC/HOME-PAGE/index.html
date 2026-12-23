@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#d5001c">
+        <meta name="color-scheme" content="light">
+        <title>CONTROL | Dandenong South PDC</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#modules">Skip to modules</a>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="index.html" aria-label="CONTROL home">
+                    <img src="../pics/logo.png" alt="Australia Post logo" class="brand-logo">
+                    <span class="brand-text">
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Compliance · Operations · Networking · Tracking · Reporting · Occupational · Logistics</em>
+                    </span>
+                </a>
+                <div class="header-tools">
+                    <div class="system-status">
+                        <span></span>Local navigation available
+                    </div>
+                    <div class="clock" aria-live="polite">
+                        <span id="currentDate"></span>
+                        <strong id="currentTime"></strong>
+                        <small>Melbourne time</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main>
+            <section class="hero" aria-labelledby="welcome-title">
+                <div class="hero-copy">
+                    <span class="kicker">CONTROL operations hub</span>
+                    <h1 id="welcome-title">
+                        Dandenong South PDC<br>
+                        <mark>Operational Control Centre</mark>
+                    </h1>
+                    <p>Access reports, registers, allocations, employee forms and safety checks from one central offline workspace.</p>
+                    <div class="hero-actions">
+                        <a class="primary-button" href="#modules">
+                            Open Module Menu <span aria-hidden="true">↓</span>
+                        </a>
+                        <span class="local-note">Local browser data · No automatic cross-device synchronisation</span>
+                    </div>
+                </div>
+                <aside class="overview" aria-label="System overview">
+                    <div class="overview-head">
+                        <span>System overview</span>
+                        <b>LOCAL</b>
+                    </div>
+                    <strong class="module-total" id="moduleTotal">11</strong>
+                    <span class="module-label">Operational Modules</span>
+                    <div class="overview-grid">
+                        <div>
+                            <strong id="reportsTotal">0</strong>
+                            <span>Reports &amp; displays</span>
+                        </div>
+                        <div>
+                            <strong id="registersTotal">0</strong>
+                            <span>Registers &amp; directories</span>
+                        </div>
+                        <div>
+                            <strong id="otherTotal">0</strong>
+                            <span>Other modules</span>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+            <section class="storage-monitor" aria-labelledby="storage-heading">
+                <div class="storage-head">
+                    <div>
+                        <span class="kicker">Local data health</span>
+                        <h2 id="storage-heading">Memory and storage check</h2>
+                        <p id="storageDetail">Checking browser storage used by CONTROL…</p>
+                    </div>
+                    <div class="storage-actions">
+                        <button type="button" id="refreshStorage" class="secondary">Refresh storage</button>
+                        <span id="storageStatus" class="storage-badge">Checking…</span>
+                    </div>
+                </div>
+                <div class="storage-grid">
+                    <div>
+                        <span>Storage used</span>
+                        <strong id="storageUsed">—</strong>
+                    </div>
+                    <div>
+                        <span>Estimated quota</span>
+                        <strong id="storageQuota">—</strong>
+                    </div>
+                    <div>
+                        <span>Quota used</span>
+                        <strong id="storagePercent">—</strong>
+                    </div>
+                    <div>
+                        <span>Retention mode</span>
+                        <strong id="storagePersistence" class="storage-value">—</strong>
+                    </div>
+                </div>
+                <div class="storage-track" aria-hidden="true">
+                    <i id="storageBar"></i>
+                </div>
+                <small class="storage-note">Browser-origin estimate, not a fixed storage allocation or an exact total for C.O.N.T.R.O.L. Back up each module regularly. Local data may be cleared by browser or device changes.</small>
+            </section>
+            <section class="modules" id="modules" aria-labelledby="modules-heading">
+                <div class="section-heading">
+                    <div>
+                        <span class="kicker">Main navigation</span>
+                        <h2 id="modules-heading">Operational Modules</h2>
+                        <p>Select a module to open the corresponding CONTROL workspace.</p>
+                    </div>
+                    <label class="search-box">
+                        <span aria-hidden="true">⌕</span>
+                        <span class="sr-only">Search modules</span>
+                        <input id="moduleSearch" type="search" placeholder="Search modules" autocomplete="off">
+                    </label>
+                </div>
+                <div class="module-tools">
+                    <label>
+                        Category 
+                        <select id="categoryFilter">
+                            <option value="">All categories</option>
+                        </select>
+                    </label>
+                    <button type="button" class="secondary" id="clearSearch">Clear search and filters</button>
+                    <span id="searchFeedback" role="status" aria-live="polite"></span>
+                </div>
+                <section class="quick-access" aria-label="Quick access">
+                    <div>
+                        <h3>Favourites</h3>
+                        <p class="hint">Choose a module to add to your favourites.</p>
+                        <div class="quick-controls">
+                            <select id="favouriteChoice" aria-label="Choose module to favourite"></select>
+                            <button type="button" class="secondary" id="addFavourite">Add favourite</button>
+                        </div>
+                        <div id="favouriteLinks" class="quick-links"></div>
+                    </div>
+                    <div>
+                        <h3>Recently opened</h3>
+                        <div id="recentLinks" class="quick-links"></div>
+                    </div>
+                </section>
+                <div class="module-grid" id="moduleGrid">
+                    <a class="module-card red" href="../VOL-COMPLIANCE-REPORT/index.html" data-search="volumes compliance report kpi parcels performance">
+                        <span class="card-number">01</span>
+                        <img src="../pics/vol-comp-report.jpg" alt="Volumes &amp; Compliance Report symbol">
+                        <div>
+                            <span class="category">Performance</span>
+                            <h3>Volumes &amp; Compliance Report</h3>
+                            <p>Record contract volumes, sectioning compliance, scanning results, monthly summaries and KPI targets.</p>
+                            <span class="open">
+                                Open report <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card orange" href="../DOCK-ON-HAND-REPORT/index.html" data-search="dock on hand report parcels freight">
+                        <span class="card-number">02</span>
+                        <img src="../pics/dock-on-hand-rpt.jpg" alt="Dock On-Hand Report symbol">
+                        <div>
+                            <span class="category">Dock operations</span>
+                            <h3>Dock On-Hand Report</h3>
+                            <p>Record dock movements, direct and non-mach ULDs, INBOUND figures and facility comparisons.</p>
+                            <span class="open">
+                                Open report <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card purple" href="../DAILY-UPDATES-BPS/index.html" data-search="daily updates business partners bp communications">
+                        <span class="card-number">03</span>
+                        <img src="../pics/updates-daily-bp.jpg" alt="Daily Updates for BPs symbol">
+                        <div>
+                            <span class="category">Communications</span>
+                            <h3>Daily Updates for BPs</h3>
+                            <p>Record daily volumes, Express waves, operational actions and management reporting.</p>
+                            <span class="open">
+                                Open workspace <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card blue" href="../DAILY-WHITEBOARD-DISPLAY/index.html" data-search="daily whiteboard report display mode live">
+                        <span class="card-number">04</span>
+                        <img src="../pics/Daily-Whiteboard.png" alt="Daily Whiteboard Display symbol">
+                        <div>
+                            <span class="category">Live display</span>
+                            <h3>Daily Whiteboard Display</h3>
+                            <p>View integrated operational KPIs, contract breakdowns and historical dates in TV mode.</p>
+                            <span class="open">
+                                Launch display <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card green" href="../WEEKLY-SERVICE-REPORT/index.html" data-search="weekly service report delivery performance">
+                        <span class="card-number">05</span>
+                        <img src="../pics/weekly-srv-reprt.jpg" alt="Weekly Service Report symbol">
+                        <div>
+                            <span class="category">Service</span>
+                            <h3>Weekly Service Report</h3>
+                            <p>Monitor weekly delivery outcomes, service measures and operating trends.</p>
+                            <span class="open">
+                                Open report <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card teal" href="../M2M-WEEKEND-POSTCODES/index.html" data-search="m2m weekend postcode allocation list mapping">
+                        <span class="card-number">06</span>
+                        <img src="../pics/m2m-postcode-list.jpg" alt="M2M Weekend Postcodes symbol">
+                        <div>
+                            <span class="category">Allocations</span>
+                            <h3>M2M Weekend Postcodes</h3>
+                            <p>Add, edit and manage weekend postcode allocations with dynamic source summaries.</p>
+                            <span class="open">
+                                Open allocations <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card pink" href="../HOLIDAY-NOMINATIONS/index.html" data-search="holiday nominations form leave employee">
+                        <span class="card-number">07</span>
+                        <img src="../pics/staff-holiday-nominations.jpg" alt="Holiday Nominations symbol">
+                        <div>
+                            <span class="category">People</span>
+                            <h3>Holiday Nominations</h3>
+                            <p>Plan leave preferences, approvals, staffing capacity and weekly holiday schedules.</p>
+                            <span class="open">
+                                Open form <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card burgundy" href="../DAMAGED-PARCEL-REGISTRY/index.html" data-search="damaged parcel registry damage evidence">
+                        <span class="card-number">08</span>
+                        <img src="../pics/damaged-parcel-reg.jpg" alt="Damaged Parcel Registry symbol">
+                        <div>
+                            <span class="category">Registry</span>
+                            <h3>Damaged Parcel Registry</h3>
+                            <p>Track damaged parcels and letters, investigations, follow-ups and case outcomes.</p>
+                            <span class="open">
+                                Open registry <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card amber" href="../SAFETY-CHECKSHEETS/index.html" data-search="safety equipment checksheet forklift vehicles defects tag out">
+                        <span class="card-number">09</span>
+                        <img src="../pics/safety-checksheets.jpg" alt="Safety Equipment Checksheet symbol">
+                        <div>
+                            <span class="category">Safety</span>
+                            <h3>Safety Equipment Checksheet</h3>
+                            <p>Manage equipment checks, defects, tag-outs, servicing and maintenance history.</p>
+                            <span class="open">
+                                Start check <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card teal" href="../INTERNAL-WEEKDAY-POSTCODES/index.html" data-search="internal weekday postcodes allocation monday friday mapping">
+                        <span class="card-number">10</span>
+                        <img src="../pics/internal-postcodes.jpg" alt="Internal Weekday Postcodes symbol">
+                        <div>
+                            <span class="category">Allocations</span>
+                            <h3>Internal Weekday Postcodes</h3>
+                            <p>Add, edit and manage Monday to Friday internal postcode allocations with dynamic source summaries.</p>
+                            <span class="open">
+                                Open allocations <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                    <a class="module-card teal" href="../POSTCODE-FINDER/index.html" data-search="postcode finder australia australian states vic nsw act qld wa sa tas suburb lookup search directory">
+                        <span class="card-number">11</span>
+                        <img src="../pics/postcode-finder.jpg" alt="Australian Postcode Finder symbol">
+                        <div>
+                            <span class="category">Directory</span>
+                            <h3>Postcode Finder</h3>
+                            <p>Find and manage Australian postcodes by suburb and state, with searchable records and CSV import/export.</p>
+                            <span class="open">
+                                Open finder <b>↗</b>
+                            </span>
+                        </div>
+                    </a>
+                </div>
+                <div class="no-results" id="noResults" hidden>
+                    <strong>No matching module</strong>
+                    <span>Try a different search term.</span>
+                </div>
+            </section>
+        </main>
+        <footer>
+            <div>
+                <img src="../pics/logo.png" alt="">
+                <span>CONTROL · Dandenong South PDC</span>
+            </div>
+            <span>Offline operational platform</span>
+        </footer>
+    </body>
+</html>

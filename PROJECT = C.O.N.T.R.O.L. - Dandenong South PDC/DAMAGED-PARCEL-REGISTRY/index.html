@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#d5001c">
+        <title>Damaged Parcel Registry | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="../HOME-PAGE/index.html">
+                    <img src="../pics/logo.png" alt="Australia Post logo">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Damaged Parcel Registry</em>
+                    </span>
+                </a>
+                <div class="clock">
+                    <span id="currentDate"></span>
+                    <strong id="currentTime"></strong>
+                    <small>Melbourne time</small>
+                </div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <a href="../HOME-PAGE/index.html">← Home</a>
+            <strong>Damage case management</strong>
+            <div class="nav-actions">
+                <button type="button" id="importButton">Import CSV</button>
+                <input hidden id="importFile" type="file" accept=".csv,text/csv">
+                <button type="button" id="exportButton">Export CSV</button>
+                <button type="button" id="backupButton">Backup</button>
+                <button type="button" id="restoreButton">Restore</button>
+                <input hidden id="restoreFile" type="file" accept=".json,application/json">
+            </div>
+        </nav>
+        <main>
+            <section class="hero">
+                <div>
+                    <span class="eyebrow">Operational incident records</span>
+                    <h1>Damaged Parcel Registry</h1>
+                    <p>Record damage to parcels and letters, document actions and track cases through to closure.</p>
+                </div>
+                <label class="month-box">
+                    Reporting month<input id="reportMonth" type="month">
+                    <small>Used for the register and summaries</small>
+                </label>
+            </section>
+            <section class="kpis" aria-label="Selected month summary">
+                <article class="kpi red">
+                    <span>Reported cases</span>
+                    <strong id="totalCases">0</strong>
+                </article>
+                <article class="kpi blue">
+                    <span>Open cases</span>
+                    <strong id="openCases">0</strong>
+                </article>
+                <article class="kpi green">
+                    <span>Closed cases</span>
+                    <strong id="closedCases">0</strong>
+                </article>
+                <article class="kpi amber">
+                    <span>Severe cases</span>
+                    <strong id="severeCases">0</strong>
+                </article>
+                <article class="kpi purple">
+                    <span>Safety flagged</span>
+                    <strong id="safetyCases">0</strong>
+                </article>
+            </section>
+            <section class="panel"><h2>Case follow-ups and trends</h2><p>All-time open active cases: <strong id="allOpen">0</strong> · Overdue: <strong id="overdueCount">0</strong></p><p id="analyticsText"></p><div class="table-wrap"><table class="compact"><thead><tr><th>Case</th><th>Age</th><th>Assigned</th><th>Due</th><th>Outcome</th><th>Action</th></tr></thead><tbody id="followUpsBody"></tbody></table></div></section><section class="panel editor" id="editorPanel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Case entry</span>
+                        <h2 id="editorTitle">Create damage case</h2>
+                    </div>
+                    <span class="status" id="editorState">New case</span>
+                </div>
+                <form id="caseForm">
+                    <input type="hidden" id="recordId">
+                    <div class="field-grid">
+                        <label>
+                            Date reported <input id="dateReported" type="date" required>
+                        </label>
+                        <label>
+                            Case number <input id="caseNumber" maxlength="60" required placeholder="Enter case reference">
+                        </label>
+                        <label>
+                            Tracking number <input id="trackingNumber" maxlength="100" placeholder="Enter article tracking number">
+                        </label>
+                        <label>
+                            Article type 
+                            <select id="articleType" required>
+                                <option value="">Select article type</option>
+                                <option>Small Parcel</option>
+                                <option>Large Parcel</option>
+                                <option>Letter</option>
+                                <option>Carton</option>
+                                <option>Satchel</option>
+                            </select>
+                        </label>
+                        <label>
+                            Addressee / customer name <input id="customerName" maxlength="160" required>
+                        </label>
+                        <label>
+                            Address <input id="address" maxlength="240" required>
+                        </label>
+                        <label>
+                            Suburb <input id="suburb" maxlength="120" required>
+                        </label>
+                        <label>
+                            Postcode <input id="postcode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4 digits">
+                        </label>
+                    </div>
+                    <div class="form-section">
+                        <h3>Damage classification</h3>
+                        <p class="hint">Select a category and one or more damage types. Parcel classifications apply to small parcels, large parcels, cartons and satchels.</p>
+                        <div class="field-grid">
+                            <label>
+                                Damage category 
+                                <select id="damageCategory">
+                                    <option value="">Select article type first</option>
+                                </select>
+                            </label>
+                            <label>
+                                Damage type 
+                                <select id="damageType">
+                                    <option value="">Select category first</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="inline-tools">
+                            <button type="button" id="addDamageType" class="secondary">+ Add damage type</button>
+                            <span id="damageSelectionMessage" class="hint" aria-live="polite">No damage types added</span>
+                        </div>
+                        <div id="selectedDamageTypes" class="chips" aria-label="Selected damage types"></div>
+                        <label class="full-label">
+                            Additional damage details (optional)<textarea id="damageDetails" rows="2" maxlength="2000" placeholder="Clarify what was observed, without assumptions"></textarea>
+                        </label>
+                        <div class="safety-note" id="safetyWarning" hidden role="alert">
+                            <strong>Safety indicator recorded.</strong> Follow applicable Australia Post hazard escalation, isolation and reporting procedures. This registry does not replace safety procedures.
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h3>Assessment and outcome</h3>
+                        <div class="field-grid">
+                            <label>
+                                Severity 
+                                <select id="severity" required>
+                                    <option value="">Select severity</option>
+                                    <option>Minor</option>
+                                    <option>Moderate</option>
+                                    <option>Severe</option>
+                                </select>
+                            </label>
+                            <label>
+                                Parcel outcome 
+                                <select id="outcome" required>
+                                    <option value="">Select outcome</option>
+                                    <option>Disposed</option>
+                                    <option>Deliver to Customer</option>
+                                    <option>On Hold</option>
+                                    <option>Return to Sender</option>
+                                    <option>Send to DLO</option>
+                                    <option>Repackaged</option>
+                                    <option>Under Investigation</option>
+                                    <option>Safety Quarantine</option>
+                                </select>
+                            </label>
+                            <label>
+                                Reported by <input id="reportedBy" maxlength="120" required placeholder="Name or operator ID">
+                            </label>
+                            <label>
+                                Date closed <input id="dateClosed" type="date">
+                                <small>Leave blank while the case is open</small>
+                            </label>
+                        </div>
+                        <label class="full-label">
+                            Comments / actions taken <textarea id="actionsTaken" rows="4" maxlength="5000" placeholder="Record observations, escalation, actions, follow-up and outcome"></textarea>
+                        </label>
+                    </div>
+                    <label class="safety-confirm"><input type="checkbox" id="safetyAcknowledged"> I confirm applicable safety escalation and isolation procedures have been followed for safety-flagged cases.</label><div class="form-footer">
+                        <p id="formMessage" class="message" aria-live="polite"></p>
+                        <div class="button-group">
+                            <button type="button" id="cancelEdit" class="secondary" hidden>Cancel edit</button>
+                            <button type="button" id="clearForm" class="secondary">Clear form</button>
+                            <button type="submit" id="saveButton" class="primary">Save case</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+            <section class="panel register">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Recorded incidents</span>
+                        <h2>Damage case register</h2>
+                    </div>
+                    <span id="recordCount" class="counter">0 records</span>
+                </div>
+                <div class="extra-filters"><label>From date<input type="date" id="dateFrom"></label><label>To date<input type="date" id="dateTo"></label><label>Register<select id="archiveFilter"><option value="active">Active</option><option value="archived">Archived</option><option value="all">All</option></select></label><button type="button" id="showAudit" class="secondary">Refresh audit</button></div><div class="filters">
+                    <label>
+                        Search <input id="searchInput" type="search" placeholder="Case, tracking, customer, suburb, damage, reporter">
+                    </label>
+                    <label>
+                        Article 
+                        <select id="articleFilter">
+                            <option value="">All articles</option>
+                            <option>Small Parcel</option>
+                            <option>Large Parcel</option>
+                            <option>Letter</option>
+                            <option>Carton</option>
+                            <option>Satchel</option>
+                        </select>
+                    </label>
+                    <label>
+                        Severity 
+                        <select id="severityFilter">
+                            <option value="">All severities</option>
+                            <option>Minor</option>
+                            <option>Moderate</option>
+                            <option>Severe</option>
+                        </select>
+                    </label>
+                    <label>
+                        Status 
+                        <select id="statusFilter">
+                            <option value="">All statuses</option>
+                            <option value="open">Open</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </label>
+                    <label>
+                        Outcome 
+                        <select id="outcomeFilter">
+                            <option value="">All outcomes</option>
+                            <option>Disposed</option>
+                            <option>Deliver to Customer</option>
+                            <option>On Hold</option>
+                            <option>Return to Sender</option>
+                            <option>Send to DLO</option>
+                            <option>Repackaged</option>
+                            <option>Under Investigation</option>
+                            <option>Safety Quarantine</option>
+                        </select>
+                    </label>
+                    <button type="button" class="secondary" id="clearFilters">Clear filters</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Reported</th>
+                                <th>Case</th>
+                                <th>Tracking</th>
+                                <th>Article</th>
+                                <th>Customer / suburb</th>
+                                <th>Damage</th>
+                                <th>Severity</th>
+                                <th>Outcome</th>
+                                <th>Status</th>
+                                <th>Reported by</th>
+                                <th>Closed</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody"></tbody>
+                    </table>
+                </div>
+                <p id="emptyState" class="empty" hidden>No cases match this month and the selected filters.</p>
+            </section>
+        <section class="panel"><h2>Recent audit history</h2><div class="table-wrap"><table class="compact"><thead><tr><th>Melbourne time</th><th>Action</th><th>Case</th><th>Changed</th></tr></thead><tbody id="auditBody"></tbody></table></div></section></main>
+        <footer>
+            <span>CONTROL · Dandenong South PDC</span>
+            <span>Offline damage registry · Local browser database</span>
+        </footer>
+        <dialog id="importDialog"><h2>Review import</h2><p id="importSummary"></p><pre id="importIssues"></pre><div class="button-group"><button id="cancelImport" type="button" class="secondary">Cancel</button><button id="confirmImport" type="button" class="primary">Import valid cases</button></div></dialog><dialog id="detailDialog">
+            <div class="dialog-heading">
+                <h2>Case details</h2>
+                <button type="button" id="closeDetails" class="secondary">Close</button>
+            </div>
+            <div id="detailContent"></div>
+        </dialog>
+        <dialog id="deleteDialog">
+            <h2>Remove damage case?</h2>
+            <p id="deleteMessage"></p>
+            <div class="button-group">
+                <button id="cancelDelete" type="button" class="secondary">Cancel</button>
+                <button id="confirmDelete" type="button" class="danger">Remove case</button>
+            </div>
+        </dialog>
+    </body>
+</html>

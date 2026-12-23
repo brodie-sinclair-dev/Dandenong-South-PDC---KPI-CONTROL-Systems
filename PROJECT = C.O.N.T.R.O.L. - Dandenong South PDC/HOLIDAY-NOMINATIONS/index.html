@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#d5001c">
+        <title>Holiday Nominations | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a href="../HOME-PAGE/index.html" class="brand">
+                    <img src="../pics/logo.png" alt="Australia Post logo">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Holiday Nominations</em>
+                    </span>
+                </a>
+                <div id="clock" class="clock"></div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <a href="../HOME-PAGE/index.html">← Home</a>
+            <div class="navbuttons">
+                  <button id="printRoster" type="button">Print roster</button>
+                <button id="exportCsv" type="button">Export CSV</button>
+                <button id="backup" type="button">Backup</button>
+                <button id="restore" type="button">Restore</button>
+                <input hidden id="restoreFile" type="file" accept=".json,application/json">
+            </div>
+        </nav>
+        <main>
+            <section class="hero">
+                <div>
+                    <span class="eyebrow">Leave planning & coverage</span>
+                    <h1>Holiday Nominations</h1>
+                    <p>Manage employee preferences, optimise leave coverage and review a weekly block timeline.</p>
+                </div>
+                <label class="yearbox">
+                    Planning year<input id="year" type="number" min="2020" max="2100">
+                </label>
+            </section>
+            <section class="kpis">
+                <article>
+                    <span>Active staff</span>
+                    <strong id="staffCount">0</strong>
+                </article>
+                <article>
+                    <span>Pending nominations</span>
+                    <strong id="pendingCount">0</strong>
+                </article>
+                <article>
+                    <span>Approved requests</span>
+                    <strong id="approvedCount">0</strong>
+                </article>
+                <article>
+                    <span>Weeks at capacity</span>
+                    <strong id="capacityCount">0</strong>
+                </article>
+                <article>
+                    <span>Weeks over capacity</span>
+                    <strong id="overCount">0</strong>
+                </article>
+            </section>
+            <div class="tabs" role="tablist" aria-label="Holiday management sections">
+                <button type="button" class="active" data-page="timeline">Weekly timeline</button>
+                <button type="button" data-page="nominations">Nominations & approvals</button>
+                <button type="button" data-page="people">Staff & capacity</button>
+            </div>
+
+              <section class="panel" id="enhancedOverview">
+                <h2>Planning year overview</h2><p id="archiveSummary" class="hint"></p>
+                <p class="hint">Weeks run Monday to Friday, including partial weeks spanning the start or end of the calendar year. Existing historical records are preserved when switching years.</p>
+                <h2>Daily staffing coverage</h2><label>Week <select id="dailyWeek"></select></label>
+                <div class="tablewrap"><table><thead><tr><th>Day</th><th>Staff away</th><th>Available</th><th>Coverage</th><th>On leave</th></tr></thead><tbody id="dailyResults"></tbody></table></div>
+                <h2>Conflicts requiring review</h2>
+                <div class="tablewrap"><table><thead><tr><th>Staff</th><th>Leave</th><th>Status</th><th>Issue</th></tr></thead><tbody id="conflictResults"></tbody></table></div>
+              </section>
+              <section class="page active" id="timeline">
+                <div class="panel">
+                    <div class="heading">
+                        <div>
+                            <span class="eyebrow">52/53 week planner</span>
+                            <h2>Weekly leave schedule</h2>
+                        </div>
+                        <div class="badge-key">
+                            <button type="button" class="swatch al leave-filter" data-leave-filter="AL" aria-pressed="false" title="Show annual leave">AL</button>
+                            <button type="button" class="swatch lsl leave-filter" data-leave-filter="LSL" aria-pressed="false" title="Show long-service leave">LSL</button>
+                            <button type="button" class="swatch pl leave-filter" data-leave-filter="48/52" aria-pressed="false" title="Show purchased leave">48/52</button>
+                        </div>
+                    </div>
+                    <p class="hint">Select AL, LSL or 48/52 above to filter the schedule. The Public Holidays row shows holidays saved in the reference calendar; select a block to see their names and dates. Select again to remove a filter. With no filters selected, all leave is shown. Blocks begin on Monday. Each cell displays approved leave overlapping that workweek. Colour indicates approved leave type. Status counts are based on unique staff per weekday, not the number of nominations.</p>
+                    <div class="timeline-wrap">
+                        <table class="timeline" id="timelineTable"></table>
+                    </div>
+                    <div id="weekMessage" class="message" aria-live="polite"></div>
+                    <div class="holiday-details" aria-live="polite">
+                        <h3 id="holidayWeekHeading">Public holidays in selected block</h3>
+                        <div class="tablewrap"><table class="holiday-detail-table">
+                            <thead><tr><th>Date</th><th>Public holiday</th></tr></thead>
+                            <tbody id="selectedHolidayDetails"></tbody>
+                        </table></div>
+                    </div>
+
+                </div>
+                <div class="panel">
+                    <h2>Who is on leave?</h2>
+                    <div class="filters">
+                        <label>
+                            Week/block<select id="weekSelect"></select>
+                        </label>
+                        <label>
+                            Display 
+                            <select id="leaveView">
+                                <option value="approved">Approved leave</option>
+                                <option value="all">Approved and pending</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff member</th>
+                                    <th>Leave type</th>
+                                    <th>Block numbers</th>
+                                    <th>Leave dates</th>
+                                    <th>Weekdays / weeks</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weeklyList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section class="page" id="nominations">
+                <div class="grid2">
+                    <section class="panel">
+                        <div class="heading">
+                            <h2>Enter a holiday preference</h2>
+                            <span id="editState" class="state">New nomination</span>
+                        </div>
+                        <form id="nominationForm">
+                            <input type="hidden" id="nominationId">
+                            <div class="fields">
+                                <label>
+                                    Staff member<select id="nomStaff" required></select>
+                                </label>
+                                <label>
+                                    Leave type
+                                    <select id="nomType" required>
+                                        <option value="AL">Annual Leave (AL)</option>
+                                        <option value="LSL">Long-Service Leave (LSL)</option>
+                                        <option value="48/52">Purchased Leave (48/52)</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    Preference priority
+                                    <select id="nomRank">
+                                        <option value="1">1 - First choice</option>
+                                        <option value="2">2 - Second choice</option>
+                                        <option value="3">3 - Third choice</option>
+                                    </select>
+                                </label>
+                                <input id="nomStart" type="hidden">
+                                <input id="nomEnd" type="hidden">
+                            </div>
+                            <div id="alWeeksPanel" class="al-weeks-panel">
+                                <h3 id="weekPanelTitle">Annual Leave: choose four weekly blocks</h3>
+                                <p id="weekPanelHint" class="hint">All four different weeks are required for Annual Leave.</p>
+                                <div class="fields" id="weekSelectionFields"></div>
+                            </div>
+                            <label>
+                                Notes / special preferences<textarea id="nomNotes" rows="3" maxlength="2000" placeholder="Optional request details"></textarea>
+                            </label>
+                            <div class="actions">
+                                <button type="button" id="clearNom" class="secondary">Clear</button>
+                                <button type="submit" class="primary">Save nomination</button>
+                            </div>
+                            <p id="nomMessage" role="status" class="message"></p>
+                            <p class="hint">Annual Leave requires every configured week selection. Purchased Leave and LSL allow optional selections up to their configured limits. Requests without selected weeks remain pending and cannot be approved. Public holidays are not deducted automatically.</p>
+                        </form>
+                    </section>
+                    <section class="panel">
+                        <h2>Capacity-based suggestions</h2>
+                        <p class="hint">Run an advisory allocation for pending nominations. First choices are considered before second and third choices, then staff with fewer allocated days. Existing approvals are protected. A suggestion never changes a leave request until you apply it.</p>
+                        <div class="actions">
+                            <button type="button" id="optimise" class="primary">Generate suggested allocation</button>
+                            <button type="button" id="applySuggestions" class="secondary" disabled>Apply suggested approvals</button>
+                        </div>
+                        <p id="optimiseMessage" class="message" role="status"></p>
+                        <div class="tablewrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Staff & preference</th>
+                                        <th>Dates</th>
+                                        <th>Suggestion</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="suggestionsBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                <div class="panel">
+                    <div class="heading">
+                        <h2>All nominations</h2>
+                        <div class="filters">
+                            <label>
+                                Filter
+                                <select id="nomFilter">
+                                    <option value="">All statuses</option>
+                                    <option>Pending</option>
+                                    <option>Approved</option>
+                                    <option>Declined</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff</th>
+                                    <th>Preference</th>
+                                    <th>Type</th>
+                                    <th>Start / end</th>
+                                    <th>Working days</th>
+                                    <th>Blocks</th>
+                                    <th>Status</th>
+                                    <th>Comments</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nomResults"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+              <section class="panel">
+                <h2>Employee leave profile</h2><label>Staff member <select id="profileStaff"></select></label>
+                <div class="tablewrap"><table><thead><tr><th>Type</th><th>Priority</th><th>Dates / blocks</th><th>Status</th><th>Weekdays</th></tr></thead><tbody id="profileResults"></tbody></table></div>
+                <h2>Annual leave preference comparison</h2>
+                <div class="tablewrap"><table><thead><tr><th>Staff</th><th>First choice</th><th>Second choice</th><th>Third choice</th></tr></thead><tbody id="comparisonResults"></tbody></table></div>
+              </section>
+              <section class="panel">
+                <h2>Bulk import pending nominations</h2>
+                <p class="hint">CSV headers: Staff, Leave Type, Preference, Start, End, Notes. Dates must be YYYY-MM-DD. Imports LSL and 48/52 only; enter four-block AL preferences through the normal form. All imported records are pending.</p>
+                <label>Choose CSV file <input id="csvImport" type="file" accept=".csv,text/csv"></label>
+                <p id="importMessage" class="message" role="status"></p><div class="actions"><button id="confirmImport" type="button" disabled class="primary">Confirm import</button></div>
+              </section>
+              <section class="page" id="people">
+                <div class="panel">
+                    <div class="heading">
+                        <h2>Peak blackout zones</h2>
+                        <span class="state">No leave permitted</span>
+                    </div>
+                    <p class="hint">Create blackout periods such as 1 December to 31 December 2026. These dates are examples only; no blackout is enabled automatically. Active zones prevent new nominations and approvals across all leave types, including AL, LSL and 48/52. Existing approved leave is flagged for management review, not silently removed.</p>
+                    <form id="blackoutForm">
+                        <input type="hidden" id="blackoutId">
+                        <div class="fields">
+                            <label>
+                                Blackout name<input id="blackoutName" maxlength="120" required placeholder="e.g. December peak">
+                            </label>
+                            <label>
+                                Start date<input id="blackoutStart" type="date" required>
+                            </label>
+                            <label>
+                                End date<input id="blackoutEnd" type="date" required>
+                            </label>
+                        </div>
+                        <div class="actions">
+                            <button type="button" id="clearBlackout" class="secondary">Clear</button>
+                            <button class="primary" type="submit">Save blackout zone</button>
+                        </div>
+                        <p id="blackoutMessage" class="message" aria-live="polite"></p>
+                    </form>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Peak blackout period</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Existing approved conflicts</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blackoutResults"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="grid2">
+                    <div class="panel">
+                        <h2>Staff register</h2>
+                        <form id="staffForm">
+                            <input type="hidden" id="staffId">
+                            <div class="fields">
+                                <label>
+                                    Full name<input id="staffName" maxlength="150" required>
+                                </label>
+                                <label>
+                                    APS ID Number (optional)<input id="staffApsId" type="text" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Optional APS ID">
+                                </label>
+                                <label>
+                                    Team / coverage group<input id="staffTeam" maxlength="90" placeholder="Optional">
+                                </label>
+                            </div>
+                            <div class="actions">
+                                <button type="button" id="clearStaff" class="secondary">Clear</button>
+                                <button type="submit" class="primary">Save staff member</button>
+                            </div>
+                            <p id="staffMessage" role="status" class="message"></p>
+                        </form>
+                        <div class="tablewrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Staff member</th>
+                                        <th>APS ID Number</th>
+                                        <th>Team</th>
+                                        <th>State</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffResults"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h2>Coverage and leave settings</h2>
+                        <p class="hint">Enter your locally authorised limits. There is no default operational staffing limit assumed.</p>
+                        <form id="settingsForm">
+                            <div class="fields">
+                                <label>
+                                    Maximum staff away each weekday<input id="maxAway" type="number" min="0" max="999" required>
+                                </label>
+                                <label>
+                                    Minimum staff available each weekday<input id="minAvailable" type="number" min="0" max="999" required>
+                                </label>
+                            </div>
+                            <div class="limits">
+                                <strong>Leave week limits</strong>
+                                <p class="hint">Set the number of weekly selections available for each leave type. Saving updates the Holiday Preference form automatically.</p>
+                                <div class="fields">
+                                    <label>Annual Leave (AL) weeks<input id="limitAL" type="number" min="1" max="53" step="1" value="4" required></label>
+                                    <label>Purchased Leave (48/52) weeks<input id="limitPL" type="number" min="1" max="53" step="1" value="4" required></label>
+                                    <label>Long-Service Leave (LSL) weeks<input id="limitLSL" type="number" min="1" max="53" step="1" value="8" required></label>
+                                </div>
+                            </div>
+                            <p class="hint">These configurable limits are scheduling caps for this prototype, not a calculation of individual accrued entitlements. They should be confirmed with the relevant workplace arrangements. When fewer staff are registered than the minimum coverage setting, the maximum-away limit is provisionally used. Minimum availability cannot be verified until the staff register is complete; </p>
+                            <div class="actions">
+                                <button class="primary" type="submit">Save coverage and leave limits</button>
+                            </div>
+                            <p id="settingsMessage" class="message" role="status"></p>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+              <section class="panel">
+                <h2>Public holiday reference calendar</h2><p class="hint">Manually enter locally confirmed public holiday dates. These are reference dates only: automatic deductions are disabled until the relevant leave policy is approved.</p>
+                <form id="holidayForm" class="fields"><label>Date <input id="holidayDate" type="date" required></label><label>Holiday name <input id="holidayName" maxlength="120" required></label><button type="submit" class="primary">Add date</button></form>
+                <p id="holidayMessage" class="message" role="status"></p>
+                <div class="tablewrap"><table><thead><tr><th>Date</th><th>Holiday</th><th>Action</th></tr></thead><tbody id="holidayResults"></tbody></table></div>
+              </section>
+              <section class="panel"><h2>Recent audit history</h2><p class="hint">Shows the latest 100 changes made in this browser. It does not record who made each change.</p>
+                <div class="tablewrap"><table><thead><tr><th>Date and time</th><th>Change</th><th>Section</th><th>Record number</th></tr></thead><tbody id="auditResults"></tbody></table></div>
+              </section>
+        </main>
+        <footer>
+            <span>CONTROL · Dandenong South PDC</span>
+            <span>Offline nominations · Local browser storage</span>
+        </footer>
+        <section id="printRosterSheet" aria-label="Printable leave roster">
+            <h2>Holiday Nominations - Leave Roster</h2>
+            <p id="printRosterYear"></p>
+            <table>
+                <thead><tr><th>Block number</th><th>Block start date</th><th>Block end date</th><th>Full name</th></tr></thead>
+                <tbody id="printRosterBody"></tbody>
+            </table>
+        </section>
+        <dialog id="confirmDialog">
+            <h3 id="dialogTitle">Confirm request</h3>
+            <p id="dialogText"></p>
+            <div class="actions">
+                <button type="button" id="dialogCancel" class="secondary">Cancel</button>
+                <button type="button" id="dialogConfirm" class="primary">Confirm</button>
+            </div>
+        </dialog>
+    </body>
+</html>

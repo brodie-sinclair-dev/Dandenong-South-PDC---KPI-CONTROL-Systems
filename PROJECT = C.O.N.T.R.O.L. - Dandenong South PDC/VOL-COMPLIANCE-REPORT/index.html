@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#c8102e">
+        <title>Volumes & Compliance | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="app-header">
+            <div class="header-inner">
+                <a class="brand" href="../HOME-PAGE/index.html">
+                    <img src="../pics/logo.png" alt="Australia Post logo">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Volumes & Compliance</em>
+                    </span>
+                </a>
+                <div class="head-right">
+                    <span class="online" id="storageStatus" role="status" aria-live="polite">
+                        <i></i>Local database status
+                    </span>
+                    <div class="clock">
+                        <span id="todayDate"></span>
+                        <strong id="currentTime"></strong>
+                        <small>Melbourne time</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <div>
+                <a href="../HOME-PAGE/index.html">← Home</a>
+                <span>/</span>
+                <strong>Volumes & Compliance Report</strong>
+            </div>
+            <div class="storage-actions">
+                <button id="backupBtn" type="button">Backup database</button>
+                <button id="restoreBtn" type="button">Restore backup</button>
+                <input id="restoreFile" type="file" accept="application/json" hidden>
+                <button id="importCsvBtn" type="button">Import CSV</button>
+                <input id="importCsvFile" type="file" accept=".csv,text/csv" hidden>
+                <button id="exportBtn" type="button">Export CSV</button>
+            </div>
+        </nav>
+        <main>
+            <section class="page-title">
+                <div>
+                    <span class="eyebrow">Performance & compliance</span>
+                    <h1>Volumes & Compliance Report</h1>
+                    <p>Daily KPI entry, target monitoring and monthly parcel-volume reporting.</p>
+                </div>
+                <div class="month-control">
+                    <label for="reportMonth">Reporting month</label>
+                    <input id="reportMonth" type="month">
+                </div>
+            </section>
+            <section class="kpi-strip" aria-label="Selected reporting month summary">
+                <div class="kpi red">
+                    <span>Facility parcels</span>
+                    <strong id="facilityTotal">0</strong>
+                    <small id="facilityDelta">Current month</small>
+                </div>
+                <div class="kpi blue">
+                    <span>Average daily 2-hour sectioning</span>
+                    <strong id="sectionAvg">—</strong>
+                    <small id="sectionStatus">Target 95.0%</small>
+                </div>
+                <div class="kpi green">
+                    <span>Average daily scanning compliance</span>
+                    <strong id="scanAvg">—</strong>
+                    <small id="scanStatus">Target 98.0%</small>
+                </div>
+                <div class="kpi amber">
+                    <span>Days recorded</span>
+                    <strong id="daysRecorded">0</strong>
+                    <small id="daysRemaining">Daily submissions</small>
+                </div>
+            </section>
+            <section id="importReview" class="panel import-review" hidden><div class="panel-head"><h2>Review CSV import</h2></div><p id="importReviewSummary" aria-live="polite"></p><div id="importReviewErrors" class="audit-list"></div><div class="form-actions"><button type="button" id="cancelCsv" class="ghost">Cancel</button><button type="button" id="confirmCsv" class="primary">Confirm import</button></div></section>
+<section class="panel entry-panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Daily submission</span>
+                        <h2>Enter daily KPI results</h2>
+                    </div>
+                    <span class="save-state" id="saveState">Ready</span>
+                </div>
+                <form id="entryForm">
+                    <div class="form-row">
+                        <label>
+                            Date<input id="entryDate" type="date" required>
+                        </label>
+                        <div class="instructions">Enter percentages from 0 to 100 and whole parcel totals. Facility volume is calculated from the three contracts.</div>
+                    </div>
+                    <div class="entry-table-wrap">
+                        <table class="entry-table">
+                            <thead>
+                                <tr>
+                                    <th>Contract</th>
+                                    <th>2-hour sectioning compliance</th>
+                                    <th>Overall scanning compliance</th>
+                                    <th>Parcel total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>
+                                        <span class="contract facility">FAC</span> Facility <small>Auto-calculated volume</small>
+                                    </th>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="facSection" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="facScan" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input id="facVolume" type="number" readonly>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="contract yellow">49</span> V03849 <small>Mornington contract</small>
+                                    </th>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="v49Section" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="v49Scan" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input class="volume-input" id="v49Volume" type="number" min="0" step="1" required>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="contract blue">61</span> V03861 <small>Frankston contract</small>
+                                    </th>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="v61Section" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="v61Scan" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input class="volume-input" id="v61Volume" type="number" min="0" step="1" required>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <span class="contract green">62</span> V03862 <small>Dandenong contract</small>
+                                    </th>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="v62Section" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="percent">
+                                            <input id="v62Scan" type="number" min="0" max="100" step="0.01" required>
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input class="volume-input" id="v62Volume" type="number" min="0" step="1" required>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="form-actions">
+                        <button class="ghost" id="clearBtn" type="button">Clear form</button>
+                        <button class="primary" type="submit">Save daily results</button>
+                    </div>
+                    <p id="formMessage" class="message" aria-live="polite"></p>
+                </form>
+            </section>
+            <section class="panel insights-panel" aria-label="Management analysis">
+  <div class="panel-head"><div><span class="eyebrow">Management analysis</span><h2>Performance insights</h2></div><div class="insight-actions"><button type="button" id="printSummary">Print summary</button><button type="button" id="exportAnalysis">Export analysis CSV</button></div></div>
+  <div class="insight-filters"><label>From date<input id="analysisFrom" type="date"></label><label>To date<input id="analysisTo" type="date"></label><button type="button" id="applyAnalysis">Apply date range</button><button type="button" id="resetAnalysis">Selected month</button></div>
+  <p class="section-copy" id="analysisPeriod" role="status"></p>
+  <div class="insight-grid"><div><h3>Month-on-month comparison</h3><div id="monthComparison"></div></div><div><h3>Contract KPI breakdown</h3><div id="contractKpis"></div></div><div><h3>Target exceptions and completeness</h3><div id="targetExceptions"></div></div></div>
+  <div class="insight-charts"><div><h3>Facility parcel volume</h3><canvas id="facilityChart" role="img" aria-label="Facility parcel volumes over reporting dates"></canvas></div><div><h3>Facility compliance trend</h3><canvas id="complianceChart" role="img" aria-label="Facility sectioning and scanning compliance trends"></canvas></div></div>
+</section>
+<section class="dashboard-grid">
+                <article class="panel target-panel">
+                    <div class="panel-head">
+                        <div>
+                            <span class="eyebrow">KPI governance</span>
+                            <h2>Monthly targets</h2>
+                        </div>
+                        <button class="text-btn" id="editTargets" type="button">Edit targets</button>
+                    </div>
+                    <div class="target">
+                        <div>
+                            <span>2-hour sectioning</span>
+                            <strong id="sectionTargetText">95.0%</strong>
+                        </div>
+                        <div class="track">
+                            <i id="sectionTargetBar"></i>
+                        </div>
+                        <small id="sectionVariance">No results recorded</small>
+                    </div>
+                    <div class="target">
+                        <div>
+                            <span>Overall scanning</span>
+                            <strong id="scanTargetText">98.0%</strong>
+                        </div>
+                        <div class="track">
+                            <i id="scanTargetBar"></i>
+                        </div>
+                        <small id="scanVariance">No results recorded</small>
+                    </div>
+                    <dialog id="targetDialog">
+                        <form method="dialog">
+                            <h3>Edit KPI targets</h3>
+                            <label>
+                                2-hour sectioning target (%)<input id="sectionTargetInput" type="number" min="0" max="100" step="0.1">
+                            </label>
+                            <label>
+                                Overall scanning target (%)<input id="scanTargetInput" type="number" min="0" max="100" step="0.1">
+                            </label>
+                            <div>
+                                <button value="cancel" class="ghost">Cancel</button>
+                                <button id="saveTargets" value="default" class="primary">Save targets</button>
+                            </div>
+                        </form>
+                    </dialog>
+                </article>
+                <article class="panel summary-panel">
+                    <div class="panel-head">
+                        <div>
+                            <span class="eyebrow">Monthly summary</span>
+                            <h2>Contract parcel totals</h2>
+                        </div>
+                    </div>
+                    <div id="contractSummary" class="contract-summary"></div>
+                </article>
+            </section>
+            <section class="panel charts-panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Parcel-volume trends</span>
+                        <h2>Contract graphs</h2>
+                    </div>
+                    <div class="legend">
+                        <span>
+                            <i class="yellow"></i>V03849
+                        </span>
+                        <span>
+                            <i class="blue"></i>V03861
+                        </span>
+                        <span>
+                            <i class="green"></i>V03862
+                        </span>
+                    </div>
+                </div>
+                <div class="charts">
+                    <div>
+                        <h3>V03849 · Mornington</h3>
+                        <canvas id="chart49"></canvas>
+                    </div>
+                    <div>
+                        <h3>V03861 · Frankston</h3>
+                        <canvas id="chart61"></canvas>
+                    </div>
+                    <div>
+                        <h3>V03862 · Dandenong</h3>
+                        <canvas id="chart62"></canvas>
+                    </div>
+                  </div>
+                  <p class="graph-hint">Select a dot to inspect its daily record. Hover or focus on a dot for a quick preview.</p>
+                  <section id="chartDetails" class="chart-details" aria-live="polite" hidden>
+                      <div class="chart-details-top">
+                          <div><span class="eyebrow">Selected chart point</span><h3 id="chartDetailTitle">Daily contract details</h3></div>
+                          <button id="chartDetailClose" class="ghost" type="button" aria-label="Close chart details">Close</button>
+                      </div>
+                      <div id="chartDetailMetrics" class="chart-detail-metrics"></div>
+                      <div class="chart-details-actions">
+                          <button id="chartDetailPrev" class="ghost" type="button">Previous day</button>
+                          <button id="chartDetailNext" class="ghost" type="button">Next day</button>
+                          <button id="chartDetailRow" class="primary" type="button">View daily record</button>
+                      </div>
+                  </section>
+              </section>
+              
+<section class="panel records-panel">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Audit trail</span>
+                        <h2>Daily records</h2>
+                    </div>
+                    <span id="recordCount">0 records</span>
+                </div>
+                <div class="records-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Facility sectioning</th>
+                                <th>Facility scanning</th>
+                                <th>V03849</th>
+                                <th>V03861</th>
+                                <th>V03862</th>
+                                <th>Facility total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        
+              <section class="panel audit-panel"><div class="panel-head"><div><span class="eyebrow">Historical traceability</span><h2>Recent audit changes</h2></div><button id="refreshAudit" type="button" class="ghost">Refresh audit</button></div><div id="auditHistory" class="audit-list" role="status" aria-live="polite">Loading…</div></section>
+          </main>
+        <footer>
+            <span>CONTROL · Dandenong South PDC</span>
+            <span>Volumes & Compliance</span>
+        </footer>
+    </body>
+</html>

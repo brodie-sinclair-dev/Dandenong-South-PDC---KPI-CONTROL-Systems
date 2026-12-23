@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#c90016">
+        <title>Daily Updates for BPs | C.O.N.T.R.O.L.</title>
+        <link rel="stylesheet" href="styles.css">
+        <script defer src="app.js"></script>
+    </head>
+    <body>
+        <header class="mast">
+            <div class="mast-inner">
+                <a class="brand" href="../HOME-PAGE/index.html">
+                    <img src="../pics/logo.png" alt="Australia Post" onerror="this.style.display='none'">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Daily updates for business partners</em>
+                    </span>
+                </a>
+                <div class="clock">
+                    <span id="currentDate"></span>
+                    <strong id="currentTime"></strong>
+                    <small>Melbourne local time</small>
+                </div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <a href="../HOME-PAGE/index.html">← Home</a>
+            <span>Daily Updates for BP's</span>
+            <div class="nav-actions">
+                <button id="exportCsv" type="button">Export CSV</button>
+                <button id="backupBtn" type="button">Backup</button>
+                <button id="restoreBtn" type="button">Restore</button>
+                <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+            </div>
+        </nav>
+        <main>
+            <section class="intro">
+                <div>
+                    <span class="eyebrow">Daily operations / Express waves</span>
+                    <h1>Daily Updates for BP's</h1>
+                    <p>Record daily inbound ULDs, current parcel volume and confirmed second or third Express waves. Save a date with only the information available, then edit the rest when updated figures arrive.</p>
+                </div>
+                <div class="intro-date">
+                    <span>Today in Melbourne</span>
+                    <strong id="todayLabel"></strong>
+                </div>
+            </section>
+            <section class="stats" aria-label="Selected reporting year totals">
+                <article>
+                    <span>Total parcel volume</span>
+                    <strong id="kParcel">—</strong>
+                    <small>Saved parcel volume figures</small>
+                </article>
+                <article>
+                    <span>Daily inbound ULDs</span>
+                    <strong id="kUld">—</strong>
+                    <small>Saved daily totals only</small>
+                </article>
+                <article>
+                    <span>2nd wave confirmed days</span>
+                    <strong id="kSecondDays">0</strong>
+                    <small>Number of reporting dates</small>
+                </article>
+                <article>
+                    <span>2nd wave ULDs</span>
+                    <strong id="kSecondUlds">—</strong>
+                    <small>Confirmed 2nd-wave ULDs, if recorded</small>
+                </article>
+                <article>
+                    <span>3rd wave confirmed days</span>
+                    <strong id="kThirdDays">0</strong>
+                    <small>Number of reporting dates</small>
+                </article>
+                <article>
+                    <span>3rd wave ULDs</span>
+                    <strong id="kThirdUlds">—</strong>
+                    <small>Confirmed 3rd-wave ULDs, if recorded</small>
+                </article>
+            </section>
+            <div class="workspace">
+                <section class="panel editor">
+                    <div class="panel-head">
+                        <div>
+                            <span class="eyebrow">Daily entry</span>
+                            <h2 id="formTitle">Add daily report</h2>
+                        </div>
+                        <button type="button" id="resetBtn" class="outline">Clear</button>
+                    </div>
+                    <form id="dailyForm">
+                        <label>
+                            Reporting date<input id="reportDate" type="date" required>
+                        </label>
+                        <div class="date-note" id="weekdayDisplay">&nbsp;</div>
+                        <p class="micro optional-note">Only the reporting date is required. Parcel volumes, ULDs, arrival times and Express weight can be filled in later by editing the saved report. Blank means unknown, not zero.</p>
+                        <label>
+                            Current date's total parcel volume <span class="optional">Optional</span>
+                            <input id="parcelVolume" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter when available">
+                        </label>
+                        <label>
+                            Current date's daily total ULDs <span class="optional">Optional</span>
+                            <input id="dailyUlds" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter when available">
+                        </label>
+                        <div class="wave">
+                            <label class="checkline">
+                                <input id="secondConfirmed" type="checkbox">
+                                <strong>2nd Express wave confirmed</strong>
+                            </label>
+                            <div class="wave-fields" id="secondFields" hidden>
+                                <label>
+                                    2nd wave arrival time <span class="optional">Optional</span>
+                                    <input id="secondTime" type="time">
+                                </label>
+                                <label>
+                                    2nd wave ULDs <span class="optional">Optional</span>
+                                    <input id="secondUlds" type="number" min="0" step="1" inputmode="numeric">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="wave">
+                            <label class="checkline">
+                                <input id="thirdConfirmed" type="checkbox">
+                                <strong>3rd Express wave confirmed</strong>
+                            </label>
+                            <div class="wave-fields" id="thirdFields" hidden>
+                                <label>
+                                    3rd wave arrival time <span class="optional">Optional</span>
+                                    <input id="thirdTime" type="time">
+                                </label>
+                                <label>
+                                    3rd wave ULDs <span class="optional">Optional</span>
+                                    <input id="thirdUlds" type="number" min="0" step="1" inputmode="numeric">
+                                </label>
+                            </div>
+                        </div>
+                        <label>
+                            2nd / 3rd Express wave weight (kg) <span class="optional">Optional</span>
+                            <input id="expressKg" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter combined weight when available">
+                        </label>
+                        <label>
+                            Action status <select id="actionStatus"><option value="Open">Open</option><option value="In progress">In progress</option><option value="Completed">Completed</option></select>
+                          </label>
+                          <label>
+                            Actions required / additional comments<textarea id="comments" rows="5" placeholder="Operational notes, issues, follow-ups or actions required"></textarea>
+                        </label>
+                        <div class="form-actions">
+                            <button class="primary" id="saveBtn" type="submit">Save report</button>
+                        </div>
+                        <p class="message" id="formMessage" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                <section class="panel register">
+                    <div class="panel-head">
+                        <div>
+                            <span class="eyebrow">Daily register</span>
+                            <h2>Saved operational reports</h2>
+                        </div>
+                        <label class="year-label">
+                            Reporting year <select id="yearSelect"></select>
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <input id="searchInput" type="search" placeholder="Search dates or comments">
+                        <label class="year-label">
+                            Month 
+                            <select id="monthFilter">
+                                <option value="">All months</option>
+                            </select>
+                        </label>
+                        <label>From <input id="rangeFrom" type="date"></label><label>To <input id="rangeTo" type="date"></label><select id="completenessFilter" aria-label="Report completeness"><option value="">All reports</option><option value="Complete">Complete</option><option value="Needs figures">Needs figures</option></select><span class="pill" id="recordCount">0 records</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Day</th>
+                                    <th>Current parcel volume</th>
+                                    <th>Daily total ULDs</th>
+                                    <th>2nd confirmed</th>
+                                    <th>Arrival</th>
+                                    <th>2nd ULDs</th>
+                                    <th>3rd confirmed</th>
+                                    <th>Arrival</th>
+                                    <th>3rd ULDs</th>
+                                    <th>Express kg</th><th>Completeness</th><th>Action status</th>
+                                    <th>Comments / Actions</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyBody"></tbody>
+                        </table>
+                    </div>
+                    <p id="tableEmpty" class="empty" hidden>No reports match the selected filters.</p>
+                </section>
+            </div>
+            <section class="panel analytics">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Annual performance</span>
+                        <h2>Monthly and yearly summary</h2>
+                    </div>
+                    <span class="pill" id="annualCaption"></span>
+                </div>
+                <div class="table-scroll">
+                    <table class="annual-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Parcel volume</th>
+                                <th>Daily total ULD volume</th>
+                                <th>2nd wave days</th>
+                                <th>2nd wave ULDs</th>
+                                <th>3rd wave days</th>
+                                <th>3rd wave ULDs</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthlyBody"></tbody>
+                        <tfoot id="yearTotal"></tfoot>
+                    </table>
+                </div>
+                <p class="micro">The figures are grouped by reporting date. Blank values are excluded from totals and charts; they are not treated as zero. Confirmed wave days still count even if their arrival time and ULD quantity are unknown.</p>
+            </section>
+            <section class="panel bp-extra"><div class="panel-head"><h2>Reporting completeness and follow-ups</h2><div class="nav-actions"><button type="button" id="exportMonthly">Export monthly CSV</button><button type="button" id="printManagement">Print management summary</button></div></div><p id="bpCompleteness"></p><h3>Monthly daily averages and comparison</h3><div class="table-scroll"><table><thead><tr><th>Month</th><th>Average parcels per reported day</th><th>Average ULDs per reported day</th><th>Parcel average vs previous month</th><th>Parcel days / reports</th></tr></thead><tbody id="bpAverages"></tbody></table></div><h3>Outstanding follow-ups</h3><div class="table-scroll"><table><thead><tr><th>Date</th><th>Status</th><th>Notes / actions</th></tr></thead><tbody id="bpActions"></tbody></table></div></section>
+<section class="charts" aria-label="Monthly trend charts">
+                <article class="chart-panel">
+                    <h3>Monthly parcel volume</h3>
+                    <div class="chart-wrap">
+                        <svg id="chartParcels" role="group" aria-label="Monthly parcel volume line chart"></svg>
+                        <div class="chart-tooltip" role="tooltip" hidden></div>
+                    </div>
+                    <p class="chart-hint">Hover, tap or select a point to inspect its exact monthly result.</p>
+                    <div class="chart-detail" id="detail-chartParcels" aria-live="polite" hidden></div>
+                </article>
+                <article class="chart-panel">
+                    <h3>Monthly ULD volume</h3>
+                    <div class="chart-wrap">
+                        <svg id="chartUlds" role="group" aria-label="Monthly ULD volume line chart"></svg>
+                        <div class="chart-tooltip" role="tooltip" hidden></div>
+                    </div>
+                    <p class="chart-hint">Hover, tap or select a point to inspect its exact monthly result.</p>
+                    <div class="chart-detail" id="detail-chartUlds" aria-live="polite" hidden></div>
+                </article>
+                <article class="chart-panel">
+                    <h3>2nd / 3rd Express wave days per month</h3>
+                    <div class="legend">
+                        <button type="button" class="legend-toggle key yellow" data-chart="chartDays" data-series="secondDays" aria-pressed="true">2nd wave days</button>
+                        <button type="button" class="legend-toggle key orange" data-chart="chartDays" data-series="thirdDays" aria-pressed="true">3rd wave days</button>
+                    </div>
+                    <div class="chart-wrap">
+                        <svg id="chartDays" role="group" aria-label="2nd and 3rd wave days double line chart"></svg>
+                        <div class="chart-tooltip" role="tooltip" hidden></div>
+                    </div>
+                    <p class="chart-hint">Hover, tap or select a point to inspect its exact monthly result.</p>
+                    <div class="chart-detail" id="detail-chartDays" aria-live="polite" hidden></div>
+                </article>
+                <article class="chart-panel">
+                    <h3>2nd / 3rd Express wave ULDs per month</h3>
+                    <div class="legend">
+                        <button type="button" class="legend-toggle key yellow" data-chart="chartWaves" data-series="secondUlds" aria-pressed="true">2nd wave ULDs</button>
+                        <button type="button" class="legend-toggle key orange" data-chart="chartWaves" data-series="thirdUlds" aria-pressed="true">3rd wave ULDs</button>
+                    </div>
+                    <div class="chart-wrap">
+                        <svg id="chartWaves" role="group" aria-label="2nd and 3rd wave ULDs double line chart"></svg>
+                        <div class="chart-tooltip" role="tooltip" hidden></div>
+                    </div>
+                    <p class="chart-hint">Hover, tap or select a point to inspect its exact monthly result.</p>
+                    <div class="chart-detail" id="detail-chartWaves" aria-live="polite" hidden></div>
+                </article>
+            </section>
+        
+              <section class="panel bp-extra"><h2>Recent audit history</h2><p class="micro">The latest 50 changes, including previous values for newly updated records.</p><div class="table-scroll"><table><thead><tr><th>Melbourne date and time</th><th>Action</th><th>Report date</th><th>Previous record</th></tr></thead><tbody id="bpAudit"></tbody></table></div></section>
+          </main>
+        <footer>
+            <span>C.O.N.T.R.O.L. · Dandenong South PDC</span>
+            <span>Offline daily operational reporting</span>
+        </footer>
+        <dialog id="deleteDialog">
+            <form method="dialog">
+                <h3>Remove this daily report?</h3>
+                <p id="deleteText"></p>
+                <div class="dialog-buttons">
+                    <button value="cancel" class="outline">Cancel</button>
+                    <button id="confirmDelete" value="confirm" class="danger">Remove report</button>
+                </div>
+            </form>
+        </dialog>
+    </body>
+</html>

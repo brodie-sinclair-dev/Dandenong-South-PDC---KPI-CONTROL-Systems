@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#d5001c">
+        <title>Weekly Service Report | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="../HOME-PAGE/index.html">
+                    <img src="../pics/logo.png" alt="Australia Post logo">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Weekly Service Report</em>
+                    </span>
+                </a>
+                <div class="clock">
+                    <span id="currentDate"></span>
+                    <strong id="currentTime"></strong>
+                    <small>Melbourne time</small>
+                </div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <a href="../HOME-PAGE/index.html">&#8592; Home</a>
+            <div class="tabs">
+                <button type="button" class="tab active" data-view="kpis">Week-ending KPIs</button>
+                <button type="button" class="tab" data-view="complaints">Top 10 complaints</button>
+            </div>
+            <div class="actions">
+                <button type="button" id="printManagement">Print management report</button>
+                <button type="button" id="exportKpis">Export KPIs CSV</button>
+                <button type="button" id="exportComplaints">Export complaints CSV</button>
+                <button type="button" id="printBlank">Print blank template</button>
+                <button type="button" id="backup">Backup</button>
+                <button type="button" id="restore">Restore</button>
+                <input id="restoreFile" type="file" accept="application/json" hidden>
+            </div>
+        </nav>
+        <main>
+            <section class="hero">
+                <div>
+                    <span class="eyebrow">Weekly operational performance</span>
+                    <h1>Weekly Service Report</h1>
+                    <p>Manage week-ending KPIs and up to 10 network complaint entries per contract for V03849, V03861 and V03862.</p>
+                </div>
+                <div class="hero-stats" aria-label="Saved reporting weeks for the selected year">
+                    <div class="hero-card">
+                        <strong id="weekCount">0</strong>
+                        <span>Week-ending KPI weeks</span>
+                        <small id="latestWeek">No KPI weeks saved</small>
+                    </div>
+                    <div class="hero-card">
+                        <strong id="complaintWeekCount">0</strong>
+                        <span>Top 10 Complaints weeks</span>
+                        <small id="latestComplaintWeek">No complaint weeks saved</small>
+                    </div>
+                </div>
+            </section>
+            <div class="report-controls">
+                <label>
+                    Reporting year <select id="reportYear"></select>
+                </label>
+                <span id="reportStatus" role="status" aria-live="polite">Local data</span>
+            </div>
+            <section id="kpisView" class="view active">
+                <div id="yearSummary" class="summary-grid"></div>
+                <section class="workspace">
+                    <aside class="panel editor">
+                        <div class="panel-head">
+                            <div>
+                                <span class="eyebrow">KPI editor</span>
+                                <h2 id="kpiFormTitle">Add week-ending KPIs</h2>
+                            </div>
+                            <button type="button" id="clearKpi" class="round" aria-label="Clear KPI form">&#8634;</button>
+                        </div>
+                        <form id="kpiForm">
+                            <input id="kpiId" type="hidden">
+                            <label>
+                                Week-ending date<input id="weekEnding" type="date" required>
+                            </label>
+                            <label>
+                                Contract
+                                <select id="kpiContract" required>
+                                    <option value="">Select contract</option>
+                                    <option>V03849</option>
+                                    <option>V03861</option>
+                                    <option>V03862</option>
+                                </select>
+                            </label>
+                            <div class="field-grid">
+                                <label>
+                                    CPT<input id="cpt" type="number" min="0" step="0.1" required>
+                                </label>
+                                <label>
+                                    Response time<input id="responseTime" type="number" min="0" step="0.1" required>
+                                </label>
+                                <label>
+                                    FTD (%)<input id="ftd" type="number" min="0" max="100" step="0.1" required>
+                                </label>
+                                <label>
+                                    Complaints<input id="complaints" type="number" min="0" step="1" required>
+                                </label>
+                                <label>
+                                    2-Hr ETA (%)<input id="eta" type="number" min="0" max="100" step="0.1" required>
+                                </label>
+                                <label>
+                                    Carded (%)<input id="carded" type="number" min="0" max="100" step="0.1" required>
+                                </label>
+                                <label>
+                                    PPD average<input id="ppd" type="number" min="0" step="1" required>
+                                </label>
+                                <label>
+                                    NPS<input id="nps" type="number" min="-100" max="100" step="1" required>
+                                </label>
+                                <label>
+                                    ODP (%)<input id="odp" type="number" min="0" max="100" step="0.1" required>
+                                </label>
+                                <label>
+                                    Non-compliant<input id="nonCompliant" type="number" min="0" step="1" required>
+                                </label>
+                            </div>
+                            <div class="form-buttons">
+                                <button id="cancelKpi" type="button" class="secondary" hidden>Cancel edit</button>
+                                <button class="primary">Save KPI record</button>
+                            </div>
+                            <p id="kpiMessage" class="message" aria-live="polite"></p>
+                        </form>
+                    </aside>
+                    <section class="panel register kpi-register">
+                        <div class="panel-head">
+                            <div>
+                                <span class="eyebrow">Saved KPI records</span>
+                                <h2>Week-ending register</h2>
+                            </div>
+                            <span id="kpiCount" class="count">0 records</span>
+                        </div>
+                        <div class="filters three">
+                            <input id="kpiSearch" type="search" placeholder="Search week or contract" aria-label="Search KPI dates or contracts">
+                            <select id="kpiFilter" aria-label="Filter KPI records by contract">
+                                <option value="">All contracts</option>
+                                <option>V03849</option>
+                                <option>V03861</option>
+                                <option>V03862</option>
+                            </select>
+                            <div class="record-date-picker" id="kpiDatePicker">
+                                <button type="button" id="kpiDateDisplay" class="date-trigger" aria-label="Filter KPI records by saved date" aria-haspopup="dialog" aria-expanded="false" aria-controls="kpiCalendar">
+                                    dd/mm/yyyy <span aria-hidden="true">&#9638;</span>
+                                </button>
+                                <input id="kpiWeekFilter" type="hidden">
+                                <div id="kpiCalendar" class="record-calendar" role="dialog" aria-label="Select a saved KPI reporting date" hidden>
+                                    <div class="calendar-nav">
+                                        <button id="kpiCalendarPrev" type="button" aria-label="Previous month">&#8249;</button>
+                                        <strong id="kpiCalendarMonth"></strong>
+                                        <button id="kpiCalendarNext" type="button" aria-label="Next month">&#8250;</button>
+                                    </div>
+                                    <div class="calendar-weekdays" aria-hidden="true">
+                                        <span>Mo</span>
+                                        <span>Tu</span>
+                                        <span>We</span>
+                                        <span>Th</span>
+                                        <span>Fr</span>
+                                        <span>Sa</span>
+                                        <span>Su</span>
+                                    </div>
+                                    <div class="calendar-days" id="kpiCalendarDays"></div>
+                                    <div class="calendar-footer">
+                                        <span>
+                                            <i class="record-key"></i> Saved KPI dates
+                                        </span>
+                                        <button id="kpiCalendarClear" type="button">All dates</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="history-legend">Select a highlighted date to view that reporting week, or keep all dates and scroll through each contract's history.</div>
+                        <div id="kpiGroups" class="kpi-groups"></div>
+                    </section>
+                </section>
+            </section>
+            <section id="complaintsView" class="view">
+                <section class="complaint-layout">
+                    <section class="panel complaint-editor">
+                        <div class="panel-head">
+                            <div>
+                                <span class="eyebrow">Complaint batch editor</span>
+                                <h2 id="complaintFormTitle">Add up to 10 complaints</h2>
+                            </div>
+                            <button type="button" id="clearComplaint" class="round" aria-label="Clear complaint form">&#8634;</button>
+                        </div>
+                        <form id="complaintBatchForm">
+                            <div class="batch-common-fields">
+                                <label>
+                                    Week-ending date<input id="complaintWeek" type="date" required>
+                                </label>
+                                <label>
+                                    Contract
+                                    <select id="complaintContract" required>
+                                        <option value="">Select contract</option>
+                                        <option>V03849</option>
+                                        <option>V03861</option>
+                                        <option>V03862</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <p class="batch-help">Enter up to 10 complaint records for the selected contract and week. Blank rows are ignored.</p>
+                            <div class="complaint-entry-wrap">
+                                <table class="complaint-entry-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>User ID</th>
+                                            <th>Network complaints</th>
+                                            <th>Complaints / 1,000</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="complaintBatchRows"></tbody>
+                                </table>
+                            </div>
+                            <div class="complaint-batch-total">
+                                <span>
+                                    <strong id="completedComplaintRows">0</strong> of 10 rows completed
+                                </span>
+                                <span>
+                                    Total complaints: <strong id="batchComplaintTotal">0</strong>
+                                </span>
+                            </div>
+                            <div class="form-buttons">
+                                <button id="cancelComplaint" type="button" class="secondary" hidden>Cancel edit</button>
+                                <button id="saveComplaintBatch" class="primary">Save complaint entries</button>
+                            </div>
+                            <p id="complaintMessage" class="message" aria-live="polite"></p>
+                        </form>
+                    </section>
+                    <section class="panel register">
+                        <div class="panel-head">
+                            <div>
+                                <span class="eyebrow">Network complaints</span>
+                                <h2>Top 10 by contract</h2>
+                            </div>
+                            <span id="complaintCount" class="count">0 records</span>
+                        </div>
+                        <div class="filters three">
+                            <input id="complaintSearch" type="search" placeholder="Search date, user or contract" aria-label="Search complaint records">
+                            <select id="complaintFilter" aria-label="Filter complaints by contract">
+                                <option value="">All contracts</option>
+                                <option>V03849</option>
+                                <option>V03861</option>
+                                <option>V03862</option>
+                            </select>
+                            <div class="record-date-picker" id="complaintDatePicker">
+                                <button type="button" id="complaintDateDisplay" class="date-trigger" aria-label="Filter complaints by saved date" aria-haspopup="dialog" aria-expanded="false" aria-controls="complaintCalendar">
+                                    dd/mm/yyyy <span aria-hidden="true">&#9638;</span>
+                                </button>
+                                <input id="complaintWeekFilter" type="hidden">
+                                <div id="complaintCalendar" class="record-calendar" role="dialog" aria-label="Select a saved complaint reporting date" hidden>
+                                    <div class="calendar-nav">
+                                        <button id="complaintCalendarPrev" type="button" aria-label="Previous month">&#8249;</button>
+                                        <strong id="complaintCalendarMonth"></strong>
+                                        <button id="complaintCalendarNext" type="button" aria-label="Next month">&#8250;</button>
+                                    </div>
+                                    <div class="calendar-weekdays" aria-hidden="true">
+                                        <span>Mo</span>
+                                        <span>Tu</span>
+                                        <span>We</span>
+                                        <span>Th</span>
+                                        <span>Fr</span>
+                                        <span>Sa</span>
+                                        <span>Su</span>
+                                    </div>
+                                    <div class="calendar-days" id="complaintCalendarDays"></div>
+                                    <div class="calendar-footer">
+                                        <span>
+                                            <i class="record-key"></i> Saved complaint dates
+                                        </span>
+                                        <button id="complaintCalendarClear" type="button">All dates</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="complaintGroups" class="complaint-groups"></div>
+                    </section>
+                </section>
+            </section>
+            <section class="panel management-panel" aria-label="Weekly management reporting">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Management analysis</span>
+                        <h2>Weekly performance and complaints</h2>
+                    </div>
+                </div>
+                <div class="management-grid">
+                    <div>
+                        <h3>Contract KPI averages</h3>
+                        <div id="contractAverages"></div>
+                    </div>
+                    <div>
+                        <h3>Week-on-week comparison</h3>
+                        <div id="weeklyComparison"></div>
+                    </div>
+                    <div>
+                        <h3>Targets and completeness</h3>
+                        <div id="weeklyExceptions"></div>
+                    </div>
+                    <div>
+                        <h3>Complaint analysis</h3>
+                        <div id="complaintAnalysis"></div>
+                    </div>
+                </div>
+                <div class="trend-grid">
+                    <div>
+                        <h3>FTD and ETA trend</h3>
+                        <canvas id="weeklyTrend" role="img" aria-label="Weekly average FTD and ETA trend"></canvas>
+                    </div>
+                    <div>
+                        <h3>Complaint volumes by week</h3>
+                        <canvas id="complaintTrend" role="img" aria-label="Network complaints by reporting week"></canvas>
+                    </div>
+                </div>
+                <details class="target-settings">
+                    <summary>Configure KPI targets</summary>
+                    <div class="target-inputs">
+                        <label>
+                            FTD (%)<input id="targetFtd" type="number" min="0" max="100" step="0.1">
+                        </label>
+                        <label>
+                            2-Hr ETA (%)<input id="targetEta" type="number" min="0" max="100" step="0.1">
+                        </label>
+                        <label>
+                            NPS<input id="targetNps" type="number" min="-100" max="100" step="1">
+                        </label>
+                        <label>
+                            ODP (%)<input id="targetOdp" type="number" min="0" max="100" step="0.1">
+                        </label>
+                        <button type="button" id="saveWeeklyTargets">Save targets</button>
+                    </div>
+                    <p id="targetMessage" role="status"></p>
+                </details>
+            </section>
+            <section class="panel restore-panel" id="restorePreview" hidden>
+                <h2>Review backup restoration</h2>
+                <p id="restoreSummary"></p>
+                <p id="restoreIssues"></p>
+                <div class="form-buttons">
+                    <button type="button" id="cancelRestore" class="secondary">Cancel</button>
+                    <button type="button" id="confirmRestore" class="primary">Restore valid new records</button>
+                </div>
+            </section>
+            <section class="panel audit-panel" aria-label="Recent audit history">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Historical traceability</span>
+                        <h2>Recent audit history</h2>
+                    </div>
+                    <button id="refreshAudit" type="button" class="secondary">Refresh</button>
+                </div>
+                <div id="weeklyAudit" role="status" aria-live="polite">Loading audit records…</div>
+            </section>
+        </main>
+        <footer>
+            <span>CONTROL · Dandenong South PDC</span>
+            <span>Offline Weekly Service Report</span>
+        </footer>
+        <dialog id="deleteDialog">
+            <form method="dialog">
+                <h3>Remove record?</h3>
+                <p id="deleteText"></p>
+                <div>
+                    <button value="cancel" class="secondary">Cancel</button>
+                    <button id="confirmDelete" value="default" class="danger">Remove</button>
+                </div>
+            </form>
+        </dialog>
+        <section class="print-template" aria-label="Blank week-ending KPI templates">
+            <div class="blank-kpi-block">
+                <div class="blank-date">
+                    <strong>DATE:</strong>
+                    <span aria-label="Blank week-ending date"></span>
+                </div>
+                <table class="blank-kpi-table" aria-label="Blank week-ending KPI entry table">
+                    <thead>
+                        <tr>
+                            <th scope="col">KPI</th>
+                            <th scope="col">V03849</th>
+                            <th scope="col">V03861</th>
+                            <th scope="col">V03862</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">CPT</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Response Time</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">FTD</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"># Complaints</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2-Hr ETA</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">% Carded</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">PPD Average</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">NPS</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">ODP</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"># of Non-Compliant Articles</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="blank-kpi-block">
+                <div class="blank-date">
+                    <strong>DATE:</strong>
+                    <span aria-label="Blank week-ending date"></span>
+                </div>
+                <table class="blank-kpi-table" aria-label="Blank week-ending KPI entry table">
+                    <thead>
+                        <tr>
+                            <th scope="col">KPI</th>
+                            <th scope="col">V03849</th>
+                            <th scope="col">V03861</th>
+                            <th scope="col">V03862</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">CPT</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Response Time</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">FTD</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"># Complaints</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2-Hr ETA</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">% Carded</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">PPD Average</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">NPS</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">ODP</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th scope="row"># of Non-Compliant Articles</th>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </body>
+</html>

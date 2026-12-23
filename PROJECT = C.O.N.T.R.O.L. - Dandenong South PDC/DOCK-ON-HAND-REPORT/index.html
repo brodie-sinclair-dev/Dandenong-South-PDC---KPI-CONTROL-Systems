@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#d5001c">
+        <title>Dock On-Hand Report | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="../HOME-PAGE/index.html">
+                    <img src="../pics/logo.png" alt="Australia Post logo">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Dock On-Hand Report</em>
+                    </span>
+                </a>
+                <div class="clock">
+                    <span id="currentDate"></span>
+                    <strong id="currentTime"></strong>
+                    <small>Melbourne time</small>
+                </div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <a href="../HOME-PAGE/index.html">← Home</a>
+            <strong>Dock On-Hand Report</strong>
+            <div>
+                <button id="importButton">Import CSV</button>
+                <input id="importFile" type="file" accept=".csv,text/csv" hidden>
+                <button id="exportButton">Export CSV</button>
+                <button id="backupButton">Backup</button>
+                <button id="restoreButton">Restore</button>
+                <input id="restoreFile" type="file" accept="application/json" hidden>
+            </div>
+        </nav>
+        <main>
+            <section class="hero">
+                <div>
+                    <span class="eyebrow">Dock operations</span>
+                    <h1>Dock On-Hand Report</h1>
+                    <p>Enter multiple dock movements for one reporting date, then edit individual movements or manage an entire saved day.</p>
+                </div>
+                <div class="month-control">
+                    <label>Reporting month</label>
+                    <input id="reportMonth" type="month">
+                </div>
+            </section>
+            <section class="kpi-strip">
+                <article class="kpi red">
+                    <span>Total ULDs</span>
+                    <strong id="totalUlds">0</strong>
+                    <small>Selected month</small>
+                </article>
+                <article class="kpi green">
+                    <span>Direct ULDs</span>
+                    <strong id="directUlds">0</strong>
+                    <small id="directRate">0.00% of total</small>
+                </article>
+                <article class="kpi amber">
+                    <span>Non-mach ULDs</span>
+                    <strong id="nonMachUlds">0</strong>
+                    <small id="nonMachRate">0.00% of total</small>
+                </article>
+                <article class="kpi blue">
+                    <span>Truck loads</span>
+                    <strong id="truckLoads">0</strong>
+                    <small id="daysRecorded">0 days recorded</small>
+                </article>
+            </section>
+            <section class="summary-section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">Current distribution</span>
+                        <h2>Facility source summary</h2>
+                    </div>
+                    <span>Generated from saved movements</span>
+                </div>
+                <div id="facilitySummary" class="summary-grid"></div>
+            </section>
+            <section class="panel yearly-charts-panel" id="yearlyChartsPanel">
+                <div class="panel-head yearly-head">
+                    <div><span class="eyebrow">Annual dock activity</span><h2>Monthly ULD volume trends</h2><p>January to December, calculated from every saved dock movement for the selected year.</p></div>
+                    <label class="year-choice">Reporting year<input id="chartYear" type="number" min="2000" max="2100" step="1" aria-label="Reporting year for monthly charts"></label>
+                </div>
+                <div class="yearly-stats" id="yearKpis" aria-live="polite"></div>
+                <div class="yearly-charts">
+                    <div class="yearly-chart-card"><h3>Monthly total ULDs</h3><canvas id="monthlyTotalChart" tabindex="0" role="button" aria-label="Monthly total ULDs. Select a month for the breakdown."></canvas></div>
+                    <div class="yearly-chart-card"><h3>Direct vs Non-mach ULDs</h3><div class="bar-legend"><span class="legend-direct">Direct ULDs</span><span class="legend-nonmach">Non-mach ULDs</span></div><canvas id="monthlySplitChart" tabindex="0" role="button" aria-label="Monthly direct and non-mach ULDs. Select a month for the breakdown."></canvas></div>
+                </div>
+                <p class="yearly-hint">Hover over a bar or point for its figures, or click to view the monthly breakdown. Use ← and → on a focused chart.</p>
+                <div class="chart-month-details" id="chartMonthDetails" hidden aria-live="polite">
+                    <div class="chart-month-details-head"><h3 id="detailMonthTitle"></h3><button id="hideMonthDetails" class="secondary" type="button">Close</button></div>
+                    <div id="detailMonthMetrics" class="month-metrics"></div>
+                    <div id="detailFacilityTotals" class="detail-facility-totals"></div>
+                    <button type="button" class="primary" id="openMonthRegister">Open month in dock register</button>
+                </div>
+            </section>
+            <section class="panel"><h2>Daily management overview</h2><label>Report date <input id="summaryDate" type="date"></label> <button id="printDay" type="button" class="secondary">Print daily report</button><p id="dailySummary"></p><div class="table-wrap"><table class="comparison"><thead><tr><th>Facility</th><th>Loads</th><th>Total</th><th>Direct</th><th>Non-mach</th><th>Scanned</th></tr></thead><tbody id="facilityComparison"></tbody></table></div></section><section class="panel batch-editor">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Daily movement entry</span>
+                        <h2 id="editorTitle">Enter multiple dock movements</h2>
+                        <p>Choose one date, add as many movement rows as needed, then save them together. Use Edit Date in the register to update a saved day.</p>
+                    </div>
+                    <span id="batchState" class="save-state">New batch</span>
+                </div>
+                <div class="batch-toolbar">
+                    <label>
+                        Report date<input id="batchDate" type="date" required>
+                    </label>
+                    <div>
+                        <button id="addRow" class="secondary" type="button">+ Add movement</button>
+                        <button id="clearBatch" class="secondary" type="button">Clear batch</button>
+                    </div>
+                </div>
+                <form id="batchForm">
+                    <div class="entry-wrap">
+                        <table class="entry-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Duty number</th>
+                                    <th>Facility source</th>
+                                    <th>
+                                        Total ULDs<br>
+                                        <small>Auto</small>
+                                    </th>
+                                    <th>Direct ULDs</th>
+                                    <th>Non-mach ULDs</th>
+                                    <th>Aggregate scan</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="entryRows"></tbody>
+                            <tfoot>
+                                <tr class="grand-total-row">
+                                    <td>
+                                        <span class="total-time">TOTAL</span>
+                                    </td>
+                                    <td>
+                                        <strong>GRAND TOTAL</strong>
+                                    </td>
+                                    <td>
+                                        <span id="draftFacilityCount">0 facility movements</span>
+                                    </td>
+                                    <td>
+                                        <strong id="draftTotalUlds">0</strong>
+                                    </td>
+                                    <td>
+                                        <strong id="draftDirectUlds">0</strong>
+                                    </td>
+                                    <td>
+                                        <strong id="draftNonMachUlds">0</strong>
+                                    </td>
+                                    <td>
+                                        <strong id="draftScanCount">0 scanned</strong>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="batch-footer">
+                        <div>
+                            <strong id="draftCount">1 movement</strong>
+                            <span id="draftTotals">Live column totals shown above</span>
+                        </div>
+                        <div class="form-buttons">
+                            <button id="cancelEdit" class="secondary" type="button" hidden>Cancel edit</button>
+                            <button id="saveBatch" class="primary" type="submit">Save all movements</button>
+                        </div>
+                    </div>
+                    <p id="formMessage" class="message" aria-live="polite"></p>
+                </form>
+            </section>
+            <section class="panel register">
+                <div class="panel-head">
+                    <div>
+                        <span class="eyebrow">Saved records</span>
+                        <h2>Dock movement register</h2>
+                    </div>
+                    <span id="recordCount" class="count">0 records</span>
+                </div>
+                <div class="date-filters"><label>From date <input id="dateFrom" type="date"></label><label>To date <input id="dateTo" type="date"></label><small>Dates override reporting month.</small></div><div class="filters">
+                    <label class="search">
+                        <span>⌕</span>
+                        <input id="searchInput" type="search" placeholder="Search duty number or facility">
+                    </label>
+                    <select id="facilityFilter">
+                        <option value="">All facilities</option>
+                    </select>
+                    <button id="clearFilters" class="secondary">Clear filters</button>
+                </div>
+                <div id="dateGroups" class="date-groups"></div>
+                <div id="emptyState" class="empty" hidden>
+                    <strong>No matching movements</strong>
+                    <span>Add movements above or change the current filters.</span>
+                </div>
+            </section>
+        <section class="panel"><h2>Recent audit history</h2><button id="refreshAudit" type="button" class="secondary">Refresh</button><div class="table-wrap"><table class="comparison"><thead><tr><th>Melbourne time</th><th>Action</th><th>Duty</th></tr></thead><tbody id="auditBody"></tbody></table></div></section></main>
+        <template id="entryTemplate">
+            <tr>
+                <td>
+                    <input data-field="time" type="time" required>
+                </td>
+                <td>
+                    <input data-field="dutyNumber" maxlength="30" placeholder="e.g. MTN109" required>
+                </td>
+                <td>
+                    <select data-field="facility" required>
+                        <option value="">Select facility</option>
+                    </select>
+                </td>
+                <td>
+                    <input data-field="total" class="calculated-total" type="number" min="0" step="1" value="0" readonly tabindex="-1">
+                </td>
+                <td>
+                    <input data-field="direct" type="number" min="0" step="1" required>
+                </td>
+                <td>
+                    <input data-field="nonMach" type="number" min="0" step="1" required>
+                </td>
+                <td>
+                    <label class="scan-check">
+                        <input data-field="aggScan" type="checkbox">
+                        <span>Scanned</span>
+                    </label>
+                </td>
+                <td>
+                    <button class="remove-draft" type="button">Remove</button>
+                </td>
+            </tr>
+        </template>
+        <footer>
+            <span>CONTROL · Dandenong South PDC</span>
+            <span>Offline Dock On-Hand Report</span>
+        </footer>
+        <dialog id="importDialog"><h2>Review import</h2><p id="importSummary"></p><pre id="importIssues"></pre><button id="cancelImport" type="button" class="secondary">Cancel</button><button id="confirmImport" type="button" class="primary">Import valid movements</button></dialog><dialog id="deleteDialog">
+            <form method="dialog">
+                <h3 id="deleteTitle">Remove dock movement?</h3>
+                <p id="deleteMessage"></p>
+                <label id="dateDeletePrompt" class="date-delete-prompt" hidden>To remove an entire date, type DELETE<input id="dateDeleteConfirm" type="text" autocomplete="off" placeholder="DELETE" spellcheck="false"></label>
+                <div>
+                    <button value="cancel" class="secondary">Cancel</button>
+                    <button id="confirmDelete" value="default" class="danger">Remove</button>
+                </div>
+            </form>
+        </dialog>
+    </body>
+</html>

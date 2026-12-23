@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Postcode Finder | C.O.N.T.R.O.L.</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <header class="top">
+            <div class="top-left">
+                <a class="home" href="../HOME-PAGE/index.html">← Home</a>
+                <span class="crumb"> / Postcode Finder</span>
+            </div>
+            <div class="brand">
+                <img src="../pics/logo.png" alt="" class="brand-logo">
+                <span>CONTROL · Dandenong South PDC</span>
+            </div>
+        </header>
+        <main>
+            <section class="hero">
+                <div class="eyebrow">AUSTRALIAN POSTCODE DIRECTORY</div>
+                <h1>Postcode Finder</h1>
+                <p>A searchable, editable postcode and suburb register. Replace contracts with Australian states and group your saved records accordingly.</p>
+                <div class="hero-pills">
+                    <span>VIC · NSW · ACT · QLD · WA · SA · TAS · NT</span>
+                    <span>Independent register</span>
+                    <span>Local browser storage</span>
+                </div>
+            </section>
+            <section class="stats" aria-label="Directory summary">
+                <article>
+                    <span>Registered locations</span>
+                    <strong id="totalLocations">0</strong>
+                </article>
+                <article>
+                    <span>Unique postcodes</span>
+                    <strong id="uniquePostcodes">0</strong>
+                </article>
+                <article>
+                    <span>States represented</span>
+                    <strong id="statesRepresented">0</strong>
+                </article>
+                <article>
+                    <span>Current search matches</span>
+                    <strong id="matchCount">0</strong>
+                </article>
+            </section>
+            <div class="workspace">
+                <section class="panel input-panel" aria-label="Postcode entry form">
+                    <div class="section-title">
+                        <p class="eyebrow">MANAGE LOCATIONS</p>
+                        <h2 id="formTitle">Add postcode</h2>
+                    </div>
+                    <form id="postcodeForm" novalidate>
+                        <input type="hidden" id="editingId">
+                        <label>
+                            POSTCODE<input id="postcode" required inputmode="numeric" maxlength="4" placeholder="e.g. 3175" autocomplete="off">
+                        </label>
+                        <label>
+                            SUBURB / LOCALITY<input id="suburb" required maxlength="100" placeholder="e.g. Dandenong South" autocomplete="off">
+                        </label>
+                        <label>
+                            AUSTRALIAN STATE / TERRITORY
+                            <select id="state" required>
+                                <option value="">Select state</option>
+                                <option>VIC</option>
+                                <option>NSW</option>
+                                <option>ACT</option>
+                                <option>QLD</option>
+                                <option>WA</option>
+                                <option>SA</option>
+                                <option>TAS</option>
+                                <option>NT</option>
+                            </select>
+                        </label>
+                        <p class="subtle">Four digits are required, including leading zeroes. The selected state is saved as entered; this tool does not independently verify official postcode boundaries.</p>
+                        <div class="actions">
+                            <button class="primary" type="submit" id="saveBtn">Save postcode</button>
+                            <button type="button" class="secondary" id="clearBtn">Clear</button>
+                        </div>
+                        <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                <section class="panel list-panel" aria-label="Saved postcode directory">
+                    <div class="listheading">
+                        <div>
+                            <p class="eyebrow">SEARCH &amp; FIND</p>
+                            <h2>Australian postcode register</h2>
+                        </div>
+                        <div class="tools">
+                            <button type="button" id="exportCsv">Export CSV</button>
+                            <button type="button" id="importCsv">Import Excel / CSV</button>
+                            <button type="button" id="exportBackup">Backup JSON</button>
+                            <button type="button" id="restoreBackup">Restore JSON</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <label>
+                            Search postcode or suburb<input id="search" type="search" placeholder="Postcode, suburb or state...">
+                        </label>
+                        <label>
+                            Filter state
+                            <select id="stateFilter">
+                                <option value="">All states</option>
+                                <option>VIC</option>
+                                <option>NSW</option>
+                                <option>ACT</option>
+                                <option>QLD</option>
+                                <option>WA</option>
+                                <option>SA</option>
+                                <option>TAS</option>
+                                <option>NT</option>
+                            </select>
+                        </label>
+                        <label>
+                            Sort by
+                            <select id="sort">
+                                <option value="postcode">Postcode</option>
+                                <option value="suburb">Suburb</option>
+                                <option value="state">State</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="advanced-filters">
+                        <label>Postcode from<input id="postcodeFrom" inputmode="numeric" maxlength="4" placeholder="e.g. 3000"></label>
+                        <label>Postcode to<input id="postcodeTo" inputmode="numeric" maxlength="4" placeholder="e.g. 3999"></label>
+                        <label>Rows per page<select id="pageSize"><option>25</option><option>50</option><option>100</option></select></label>
+                        <button type="button" id="clearFilters">Clear filters</button>
+                    </div>
+                    <div class="state-summary" id="stateSummary" aria-label="Counts by state"></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectPage" aria-label="Select all rows on current page"></th><th>POSTCODE</th>
+                                    <th>SUBURB / LOCALITY</th>
+                                    <th>STATE</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination"><button type="button" id="prevPage">Previous</button><span id="pageInfo" role="status" aria-live="polite"></span><button type="button" id="nextPage">Next</button></div>
+                    <div class="bulk-actions"><span id="selectionCount">0 selected</span><button type="button" id="exportFiltered">Export filtered CSV</button><button type="button" id="exportSelected">Export selected CSV</button><button type="button" class="danger" id="deleteSelected">Delete selected</button></div>
+                    <div class="footnote" id="footnote">No locations have been saved yet.</div>
+                </section>
+            </div>
+            <section class="panel enhancements" aria-label="Data management and analysis">
+                <h2>Data quality and postcode coverage</h2>
+                <p id="qualityInfo" role="status">Checking saved records…</p>
+                <div class="coverage"><label>Coverage state<select id="coverageState"><option value="">All states</option><option>VIC</option><option>NSW</option><option>ACT</option><option>QLD</option><option>WA</option><option>SA</option><option>TAS</option><option>NT</option></select></label><label>Range start<input id="coverageFrom" inputmode="numeric" maxlength="4" placeholder="3000"></label><label>Range end<input id="coverageTo" inputmode="numeric" maxlength="4" placeholder="3099"></label><button type="button" id="checkCoverage">Check coverage</button></div>
+                <p class="subtle" id="coverageResult" aria-live="polite">Missing values mean absent from your saved dataset, not necessarily valid or allocated Australian postcodes.</p>
+                <h2>Import history</h2><div id="importHistory" class="history" aria-live="polite">No imports recorded in this browser.</div>
+            </section>
+            <section class="panel enhancements" id="importPreview" hidden aria-label="Import review"><h2 id="previewTitle">Review import</h2><p id="previewSummary"></p><div id="previewDetails" class="preview-details"></div><div class="actions"><button type="button" id="cancelImport">Cancel</button><button type="button" class="primary" id="confirmImport">Confirm import</button></div></section>
+            <footer>The postcode finder stores its own records in this browser. It does not alter the M2M Weekend or Internal Weekday postcode registers.</footer>
+        </main>
+        <input id="csvFile" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+        <input id="jsonFile" type="file" accept=".json,application/json" hidden>
+        <script src="jszip.min.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>

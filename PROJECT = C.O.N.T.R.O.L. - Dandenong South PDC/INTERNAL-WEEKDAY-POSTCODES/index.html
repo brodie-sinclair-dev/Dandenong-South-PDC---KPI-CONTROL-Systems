@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#d5001c">
+        <title>Internal Weekday Postcodes | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="../HOME-PAGE/index.html">
+                    <img src="../pics/logo.png" alt="Australia Post logo">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Internal Weekday Postcode Allocation</em>
+                    </span>
+                </a>
+                <div class="clock">
+                    <span id="currentDate"></span>
+                    <strong id="currentTime"></strong>
+                    <small>Melbourne time</small>
+                </div>
+            </div>
+        </header>
+        <nav class="subnav">
+            <a href="../HOME-PAGE/index.html">← Home</a>
+            <strong>Internal Weekday Postcodes</strong>
+            <div>
+                <button id="importButton">Import CSV</button>
+                <input id="importFile" type="file" accept=".csv,text/csv" hidden>
+                <button id="printSummary" type="button">Print summary</button><button id="exportButton">Export CSV</button>
+                <button id="backupButton">Backup</button>
+                <button id="restoreButton">Restore</button>
+                <input id="restoreFile" type="file" accept="application/json" hidden>
+            </div>
+        </nav>
+        <main>
+            <section class="hero">
+                <div>
+                    <span class="eyebrow">Allocation management</span>
+                    <h1>Internal Weekday Postcodes</h1>
+                    <p>Manage Monday to Friday internal postcode allocations. Saved entries and contract summaries update immediately.</p>
+                </div>
+                <div class="hero-total">
+                    <strong id="totalEntries">0</strong>
+                    <span>allocation entries</span>
+                    <small id="uniquePostcodes">0 unique postcodes</small>
+                </div>
+            </section>
+            <section class="summary-section">
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">Current distribution</span>
+                        <h2>Contract summary</h2>
+                    </div>
+                    <span id="summaryNote">Generated from saved entries</span>
+                </div>
+                <div id="summaryGrid" class="summary-grid"></div>
+            </section>
+            <section class="workspace">
+                <aside class="panel editor">
+                    <div class="panel-title">
+                        <div>
+                            <span class="eyebrow">Allocation editor</span>
+                            <h2 id="editorTitle">Add allocation</h2>
+                        </div>
+                        <button id="clearForm" class="round-button" type="button" title="Clear form">↺</button>
+                    </div>
+                    <form id="allocationForm">
+                        <input id="recordId" type="hidden">
+                        <label>
+                            Postcode<input id="postcode" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 3121" required>
+                        </label>
+                        <label>
+                            Suburb<input id="suburb" type="text" maxlength="100" placeholder="e.g. Richmond" required>
+                        </label>
+                        <label>
+                            Contract
+                            <select id="contract" required>
+                                <option value="">Select contract</option>
+                                <option>V03849</option>
+                                <option>V03861</option>
+                                <option>V03862</option>
+                            </select>
+                        </label>
+                        <div class="form-buttons">
+                            <button id="cancelEdit" class="secondary" type="button" hidden>Cancel edit</button>
+                            <button class="primary" type="submit" id="saveButton">Save allocation</button>
+                        </div>
+                        <p class="message" id="formMessage" aria-live="polite"></p>
+                    </form>
+                </aside>
+                <section class="panel register">
+                    <div class="panel-title">
+                        <div>
+                            <span class="eyebrow">Saved records</span>
+                            <h2>Allocation register</h2>
+                        </div>
+                        <span id="recordCount" class="count">0 records</span>
+                    </div>
+                    <div class="filters">
+                        <label class="search">
+                            <span>⌕</span>
+                            <input id="searchInput" type="search" placeholder="Search postcode, suburb or contract">
+                        </label>
+                        <select id="contractFilter">
+                            <option value="">All contracts</option>
+                            <option>V03849</option>
+                            <option>V03861</option>
+                            <option>V03862</option>
+                        </select>
+                        <button id="clearFilters" class="secondary">Clear filters</button>
+                          <label class="page-size">Rows per page <select id="pageSize"><option>25</option><option>50</option><option>100</option></select></label>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectPage" aria-label="Select all rows on current page"></th><th>Postcode</th>
+                                    <th>Suburb</th>
+                                    <th>Contract</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recordsBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-actions"><span id="selectionCount" role="status">0 selected</span><button id="exportFiltered" type="button">Export filtered CSV</button><button id="exportSelected" type="button">Export selected CSV</button><button id="deleteSelected" class="danger" type="button">Remove selected</button></div>
+                      <div class="page-controls"><button id="prevPage" type="button">Previous</button><span id="pageInfo" role="status" aria-live="polite"></span><button id="nextPage" type="button">Next</button></div>
+                      <div id="emptyState" class="empty" hidden>
+                        <strong>No matching allocations</strong>
+                        <span>Add an entry or change the current filters.</span>
+                    </div>
+                </section>
+            </section>
+        <section class="panel management-panel" aria-label="Weekday allocation analytics">
+                <div class="panel-title"><div><span class="eyebrow">Management analysis</span><h2>Contract distribution and shared postcodes</h2></div></div>
+                <div class="analytics-grid"><div><h3>Contract breakdown</h3><div id="contractSummary"></div></div><div><h3>Shared postcode review</h3><div id="conflictSummary"></div></div><div><h3>Data quality and imports</h3><p id="qualitySummary" role="status"></p><div id="importHistory"></div></div></div>
+              </section>
+              <section id="importPreview" class="panel import-preview" hidden aria-label="Import review"><h2 id="previewTitle">Review import</h2><p id="previewSummary" role="status"></p><p id="previewIssues"></p><div class="form-buttons"><button id="cancelImport" type="button" class="secondary">Cancel</button><button id="confirmImport" type="button" class="primary">Confirm import</button></div></section>
+              <section class="panel audit-panel"><div class="panel-title"><div><span class="eyebrow">Historical traceability</span><h2>Recent audit history</h2></div><button id="refreshAudit" type="button" class="secondary">Refresh</button></div><div id="auditHistory" role="status" aria-live="polite">Loading audit records…</div></section>
+          </main>
+        <footer>
+            <span>CONTROL · Dandenong South PDC</span>
+            <span>Offline weekday postcode allocation register</span>
+        </footer>
+        <dialog id="deleteDialog">
+            <form method="dialog">
+                <h3>Remove allocation?</h3>
+                <p id="deleteMessage"></p>
+                <div>
+                    <button value="cancel" class="secondary">Cancel</button>
+                    <button id="confirmDelete" value="default" class="danger">Remove</button>
+                </div>
+            </form>
+        </dialog>
+    </body>
+</html>

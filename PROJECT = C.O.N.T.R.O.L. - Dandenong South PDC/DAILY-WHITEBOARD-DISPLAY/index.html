@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#c9001c">
+        <title>Daily Whiteboard Display | C.O.N.T.R.O.L.</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header class="masthead">
+            <div class="mast-inner">
+                <a class="brand" href="../HOME-PAGE/index.html" aria-label="Return to C.O.N.T.R.O.L. home">
+                    <img src="../pics/logo.png" alt="" onerror="this.style.display='none'">
+                    <span class="brandmark">C.O.N.T.R.O.L.</span>
+                </a>
+                <div class="mast-title">
+                    <span>DANDENONG SOUTH PARCEL DELIVERY CENTRE</span>
+                    <h1>DAILY OPERATIONAL WHITEBOARD</h1>
+                </div>
+                <div class="clock">
+                    <strong id="topClock">--:--</strong>
+                    <span id="topDate">Loading date</span>
+                </div>
+            </div>
+        </header>
+        <nav class="toolbar" aria-label="Whiteboard controls">
+            <div class="toolbar-left">
+                <a class="home-link" href="../HOME-PAGE/index.html">← Home</a>
+                <span class="current-pill">
+                    <i></i> Daily facility snapshot
+                </span>
+                <span class="refresh-note" id="refreshStatus" role="status" aria-live="polite">Reading saved reports…</span>
+            </div>
+            <div class="toolbar-right">
+                <span class="updated" id="lastUpdated">Not refreshed yet</span>
+                <button type="button" id="refreshButton">↻ Refresh now</button>
+                <button type="button" id="snapshotButton">Print snapshot</button>
+                <button type="button" id="rotationButton" aria-pressed="false">Rotate TV sections</button>
+                <button type="button" id="fullscreenButton" aria-pressed="false" title="Switch to large-screen television layout">⛶ TV display</button>
+            </div>
+        </nav>
+        <button type="button" id="tvExitButton" class="tv-exit" aria-label="Exit television display mode" title="Return to normal dashboard (Esc)">
+            Exit TV mode <span aria-hidden="true">✕</span>
+        </button>
+        <main class="board">
+            <section class="snapshot-header">
+                <div>
+                    <span class="eyebrow">Live operating day</span>
+                    <h2 id="currentDayLabel">Today's operational report</h2>
+                    <p>Read-only overview, sourced directly from your saved C.O.N.T.R.O.L. reports.</p>
+                </div>
+                <div class="tv-updated" aria-live="off">
+                    <span class="tv-updated-light" aria-hidden="true"></span>
+                    <span id="tvConnection">Connecting to saved reports</span>
+                    <small id="tvUpdated">Not refreshed</small>
+                </div>
+                <div class="history-controls" aria-label="Select a past report date">
+                    <label for="reportDateSelect">View operational date</label>
+                    <div class="history-actions">
+                        <button type="button" id="dayPrev" title="Previous day" aria-label="Previous day">&#x276E;</button>
+                        <input type="date" id="reportDateSelect" aria-label="Select operational date" required>
+                        <button type="button" id="dayNext" title="Next day" aria-label="Next day">&#x276F;</button>
+                        <button type="button" id="dayToday" class="today-button">Today / Live</button>
+                    </div>
+                    <span class="history-caption" id="historyCaption">Showing today's saved records</span>
+                </div>
+                <div class="snapshot-date">
+                    <span id="reportDateCaption">REPORT DATE</span>
+                    <strong id="todayBadge">--/--/----</strong>
+                    <small>Melbourne local date</small>
+                </div>
+            </section>
+            <section class="source-strip" aria-label="Source report dates and availability">
+                <span id="sourceDock">Dock: checking</span>
+                <span id="sourceVolume">Compliance: checking</span>
+                <span id="sourceLeave">Leave: checking</span>
+                <span id="sourceBps">BPS: checking</span>
+                <small>Source data must be in the same browser profile and origin. Refresh does not synchronise across devices.</small>
+            </section>
+            <section class="metric-grid" aria-label="Today's dock-on-hand summary">
+                <article class="metric metric-red">
+                    <span>Total ULDs on hand</span>
+                    <strong id="totalUlds">—</strong>
+                    <small id="dockMetricDescription">Today's saved dock movements</small>
+                </article>
+                <article class="metric metric-gold">
+                    <span>Direct ULDs</span>
+                    <strong id="directUlds">—</strong>
+                    <small id="directRatio">Awaiting dock data</small>
+                </article>
+                <article class="metric metric-orange">
+                    <span>Non-mach ULDs</span>
+                    <strong id="nonMachUlds">—</strong>
+                    <small id="nonMachRatio">Awaiting dock data</small>
+                </article>
+                <article class="metric metric-blue">
+                    <span>Truck loads by source</span>
+                    <strong id="truckTotal">—</strong>
+                    <small>Facility source loads (INBOUND separate)</small>
+                </article>
+                <article class="metric metric-green">
+                    <span>Aggregate scans completed</span>
+                    <strong id="scanTotal">—</strong>
+                    <small id="scanRatio">Saved scanned movements</small>
+                </article>
+            </section>
+            <div class="board-columns">
+                <section class="panel dock-panel">
+                    <div class="panel-header">
+                        <div>
+                            <span class="eyebrow" id="dockDateCaption">Today · Dock on-hand</span>
+                            <h2>Truck arrivals by facility source</h2>
+                        </div>
+                        <span class="source-badge" id="dockBadge">Checking records</span>
+                    </div>
+                    <p class="panel-help">Truck counts cover facility loads. INBOUND is shown separately below and included in the daily movement timeline, not as an additional truck.</p>
+                    <div class="facility-grid" id="facilityGrid">
+                        <p class="placeholder">Checking dock movements…</p>
+                    </div>
+                    <p id="dockReconciliation" role="status" class="reconcile-ok">Checking ULD reconciliation…</p>
+                    <div class="inbound-overview" id="inboundOverview">
+                        <span class="inbound-heading">INBOUND</span>
+                        <span>Checking inbound summary…</span>
+                    </div>
+                    <div class="subsection-head">
+                        <h3>Today's movement timeline</h3>
+                        <span id="movementCount">—</span>
+                    </div>
+                    <div class="table-viewport" id="dockTimeline" tabindex="0" role="region" aria-label="Today's saved facility loads and INBOUND summary, scroll to see more">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Duty number</th>
+                                    <th>Originating facility</th>
+                                    <th>Direct</th>
+                                    <th>Non-mach</th>
+                                    <th>Total ULDs</th>
+                                    <th>Scan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementsBody">
+                                <tr>
+                                    <td colspan="7" class="empty-cell">Reading saved movements…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel performance-panel">
+                    <div class="panel-header">
+                        <div>
+                            <span class="eyebrow">Previous available report</span>
+                            <h2>Volumes &amp; compliance</h2>
+                        </div>
+                        <span class="source-badge" id="volumeBadge">Checking records</span>
+                    </div>
+                    <div class="report-date-banner">
+                        <div>
+                            <small>REPORTING DATE USED</small>
+                            <strong id="volumeDate">—</strong>
+                        </div>
+                        <span id="volumeFreshness" class="freshness">Searching for previous results…</span>
+                    </div>
+                    <div class="performance-cards">
+                        <div>
+                            <span>Facility parcel volume</span>
+                            <strong id="facilityVolume">—</strong>
+                        </div>
+                        <div>
+                            <span>2-hour sectioning</span>
+                            <strong id="facilitySection">—</strong>
+                            <small id="sectionTarget" class="target-caption">—</small>
+                        </div>
+                        <div>
+                            <span>Scanning compliance</span>
+                            <strong id="facilityScan">—</strong>
+                            <small id="scanTarget" class="target-caption">—</small>
+                        </div>
+                    </div>
+                    <div class="subsection-head">
+                        <h3>
+                            <button type="button" id="openContractOverview" class="contract-overview-trigger" aria-haspopup="dialog" aria-controls="contractOverviewDialog">
+                                Contract breakdown <span aria-hidden="true">↗</span>
+                            </button>
+                        </h3>
+                        <span>Click Contract breakdown to show all three contracts</span>
+                    </div>
+                    <div class="contract-cards" id="contractCards">
+                        <p class="placeholder">Checking compliance records…</p>
+                    </div>
+                    <p class="fallback-note" id="fallbackNote" role="status" aria-live="polite">If yesterday has no saved report, the whiteboard automatically uses the most recent earlier report.</p>
+                </section>
+            </div>
+            <section class="panel express-panel" aria-label="Second and third Express wave status">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">DAILY-UPDATES-BPS · Selected operational date</span>
+                        <h2>Express wave confirmations</h2>
+                    </div>
+                    <span class="source-badge" id="bpsBadge">Checking BPS report</span>
+                </div>
+                <div class="wave-summary-cards">
+                    <div class="wave-summary-card">
+                        <div class="wave-summary-label">2nd Express wave</div>
+                        <strong id="secondWaveStatus" class="wave-confirmation unknown">Not recorded</strong>
+                    </div>
+                    <div class="wave-summary-card">
+                        <div class="wave-summary-label">3rd Express wave</div>
+                        <strong id="thirdWaveStatus" class="wave-confirmation unknown">Not recorded</strong>
+                    </div>
+                    <div class="wave-summary-card wave-weight-card">
+                        <div class="wave-summary-label">2nd / 3rd Express weight</div>
+                        <strong id="expressWaveKg" class="express-wave-kg no-value">—</strong>
+                        <small id="expressWeightNote">If available</small>
+                    </div>
+                </div>
+                <div class="bps-date-caption">
+                    BPS reporting date: <span id="bpsReportDate">—</span>. A missing report is never treated as an unconfirmed wave.
+                </div>
+            </section>
+            <section class="panel leave-panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="eyebrow">Workforce coverage · Approved leave only</span>
+                        <h2 id="leavePeriodHeading">Currently away &amp; upcoming leave</h2>
+                    </div>
+                    <span class="source-badge" id="leaveBadge">Checking leave</span>
+                </div>
+                <p class="panel-help">Next five approved leave periods, including annual leave, long-service leave and purchased leave. Pending or declined nominations are never shown.</p>
+                <div class="away-overview" role="status">
+                    <strong id="awayTodayCount">Checking staff away…</strong>
+                    <p id="awayTodayList"></p>
+                </div>
+                <div id="leaveList" class="leave-grid">
+                    <p class="placeholder">Checking leave schedule…</p>
+                </div>
+                <div class="leave-footnote" id="leaveNote">Annual leave nominated in separate weekly blocks is shown by actual approved block dates.</div>
+            </section>
+            <section class="footer-status" aria-label="Data sources">
+                <span>DOCK-ON-HAND-REPORT</span>
+                <span>VOL-COMPLIANCE-REPORT</span>
+                <span>HOLIDAY-NOMINATIONS</span>
+                <span>DAILY-UPDATES-BPS</span>
+                <span>Auto-refresh every 60 seconds</span>
+            </section>
+        </main>
+        <dialog id="contractOverviewDialog" class="contract-overview-dialog" aria-labelledby="contractOverviewTitle">
+            <div class="contract-overview-shell">
+                <header class="contract-overview-header">
+                    <div>
+                        <span class="eyebrow">VOLUMES &amp; COMPLIANCE · TV REPORT</span>
+                        <h2 id="contractOverviewTitle">Contract breakdown</h2>
+                        <p id="contractOverviewDate">Previous available reporting date</p>
+                    </div>
+                    <button type="button" id="closeContractOverview" class="contract-detail-close">Close ×</button>
+                </header>
+                <div id="contractOverviewContents" class="contract-overview-grid" aria-live="polite"></div>
+                <p id="contractOverviewNote" class="contract-overview-note"></p>
+            </div>
+        </dialog>
+        <dialog id="contractDetailDialog" class="contract-detail-dialog" aria-labelledby="detailContractTitle">
+            <div class="contract-detail-shell">
+                <div class="contract-detail-top">
+                    <div>
+                        <span class="eyebrow">VOLUMES &amp; COMPLIANCE · CONTRACT BREAKDOWN</span>
+                        <h2 id="detailContractTitle">Contract breakdown</h2>
+                    </div>
+                    <button type="button" id="closeContractDetail" class="contract-detail-close" aria-label="Close contract breakdown">Close ×</button>
+                </div>
+                <div id="contractDetailBody" class="contract-detail-body"></div>
+                <div class="contract-detail-foot">Figures are read-only and correspond to the same previous available report as the whiteboard.</div>
+            </div>
+        </dialog>
+    </body>
+</html>

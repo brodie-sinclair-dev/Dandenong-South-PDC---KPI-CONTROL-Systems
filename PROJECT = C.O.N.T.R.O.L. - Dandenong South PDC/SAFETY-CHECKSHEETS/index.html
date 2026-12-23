@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en-AU">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Safety Equipment Checks | CONTROL</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <header>
+            <div class="head">
+                <a href="../HOME-PAGE/index.html" class="brand">
+                    <img src="../pics/logo.png" alt="Australia Post">
+                    <span>
+                        <small>Dandenong South Parcel Delivery Centre</small>
+                        <strong>C.O.N.T.R.O.L.</strong>
+                        <em>Safety Equipment Checksheet</em>
+                    </span>
+                </a>
+                <div id="clock"></div>
+            </div>
+        </header>
+        <nav>
+            <a href="../HOME-PAGE/index.html">← Home</a>
+            <div class="tabs">
+                <button data-tab="fleet" class="active">Equipment register</button>
+                <button data-tab="checks">Daily checks</button>
+                <button data-tab="maintenance">Faults & maintenance</button>
+            </div>
+            <div>
+                <button id="backup">Backup JSON</button>
+                <button id="restore">Restore JSON</button>
+                <input hidden id="restoreInput" type="file" accept=".json">
+            </div>
+        </nav>
+        <main>
+            <div class="hero">
+                <div>
+                    <span class="eyebrow">Asset safety and maintenance</span>
+                    <h1>Safety Equipment Checksheet</h1>
+                    <p>Daily pre-operation checks, defect reporting, tag-outs, work orders and maintenance history.</p>
+                </div>
+                <span class="pill">Offline · Local data</span>
+            </div>
+            <div class="metrics">
+                <article>
+                    <small>Registered</small>
+                    <strong id="mTotal">0</strong>
+                </article>
+                <article>
+                    <small>Available</small>
+                    <strong id="mAvailable">0</strong>
+                </article>
+                <article class="danger">
+                    <small>Tagged out</small>
+                    <strong id="mTagged">0</strong>
+                </article>
+                <article>
+                    <small>Open faults</small>
+                    <strong id="mFaults">0</strong>
+                </article>
+                <article>
+                    <small>Open work orders</small>
+                    <strong id="mOrders">0</strong>
+                </article>
+            </div>
+            <section id="fleet" class="view active">
+                <div class="panel">
+                    <h2>Equipment register</h2>
+                    <p class="note">Add or edit assets and their service intervals. Equipment with records is archived rather than permanently deleted.</p>
+                    <form id="assetForm">
+                        <input id="assetId" type="hidden">
+                        <div class="grid">
+                            <label>
+                                Equipment ID / number<input id="assetCode" required maxlength="50" placeholder="e.g. FORK-01">
+                            </label>
+                            <label>
+                                Type
+                                <select id="assetType" required>
+                                    <option value="">Choose type</option>
+                                    <option value="FORK">Forklift (FORK)</option>
+                                    <option value="LSE">Electric Pallet Jack (LSE)</option>
+                                    <option value="PJ">Manual Pallet Jack (PJ)</option>
+                                    <option value="RIDE-ON">Ride-On Pallet Jack Forklift (RIDE-ON)</option>
+                                    <option value="LFT">Electric Lifter (LFT)</option>
+                                </select>
+                            </label>
+                            <label>
+                                Equipment description / model<input id="assetDesc" maxlength="120">
+                            </label>
+                            <label>
+                                Site / location<input id="assetSite" value="Dandenong South PDC" required>
+                            </label>
+                            <label>
+                                Service interval (days)<input id="assetInterval" type="number" min="1" max="3650" step="1" placeholder="Optional">
+                            </label>
+                            <label>
+                                Next scheduled service<input id="assetNext" type="date">
+                            </label>
+                        </div>
+                        <div class="buttons">
+                            <button class="secondary" type="button" id="resetAsset">Clear</button>
+                            <button class="primary" id="saveAsset">Save equipment</button>
+                        </div>
+                        <p class="message" id="assetMsg" role="status"></p>
+                    </form>
+                </div>
+                <div class="panel">
+                    <h2>Registered equipment</h2>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Details / location</th>
+                                    <th>State</th>
+                                    <th>Next service</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assetResults"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section id="checks" class="view">
+                <div class="panel">
+                    <h2>Daily pre-operation inspection</h2>
+                    <p class="note warn">Complete before the start of each duty or part-duty. ✓ No faults · X Fault identified · N/A Not applicable. Any X requires a defect description and automatically tags equipment out until authorised release.</p>
+                    <form id="inspectionForm">
+                        <div class="grid">
+                            <label>
+                                Equipment<select id="checkAsset" required></select>
+                            </label>
+                            <label>
+                                Date<input id="checkDate" type="date" required>
+                            </label>
+                            <label>
+                                Duty / shift identifier<input id="checkDuty" required maxlength="80" placeholder="e.g. AM / duty reference">
+                            </label>
+                            <label>
+                                Hour meter (if applicable)<input id="checkHours" type="number" min="0" step="0.1">
+                            </label>
+                            <label>
+                                Operator name<input id="checkOperator" required maxlength="120">
+                            </label>
+                            <label>
+                                Operator initials<input id="checkInitials" required maxlength="15">
+                            </label>
+                            <label>
+                                Supervisor name (if observed)<input id="checkSupervisor" maxlength="120">
+                            </label>
+                            <label>
+                                Supervisor initials (if observed)<input id="checkSupervisorInitials" maxlength="15">
+                            </label>
+                        </div>
+                        <div class="tablewrap">
+                            <table class="checks-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Prescribed check from template</th>
+                                        <th>Result</th>
+                                        <th>Issue when X</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="checksBody"></tbody>
+                            </table>
+                        </div>
+                        <label>
+                            Inspection notes<textarea id="checkNotes" rows="2"></textarea>
+                        </label>
+                        <label class="declaration">
+                            <input type="checkbox" id="checkDeclare" required>I confirm I completed the prescribed checks to the best of my knowledge as an operator, not as a qualified mechanic.
+                        </label>
+                        <div class="buttons">
+                            <button class="secondary" type="button" id="clearCheck">Clear</button>
+                            <button class="primary">Save daily inspection</button>
+                        </div>
+                        <p class="message" id="checkMsg" role="status"></p>
+                    </form>
+                </div>
+                <div class="panel">
+                    <h2>Saved inspections</h2>
+                    <div class="filters">
+                        <label>
+                            Equipment<select id="checkFilter"></select>
+                        </label>
+                        <label>
+                            Date<input id="checkFilterDate" type="date">
+                        </label>
+                        <button type="button" class="secondary" id="clearCheckFilter">Clear filters</button>
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date / duty</th>
+                                    <th>Equipment</th>
+                                    <th>Operator</th>
+                                    <th>Results</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inspectionResults"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section id="maintenance" class="view">
+                <div class="panel">
+                    <h2>Defects, work orders and maintenance updates</h2>
+                    <p class="note warn">Any failed check is recorded as a fault and automatically tags out the equipment. Management work orders and repairs are tracked separately. Completing a job does not automatically remove a tag.</p>
+                    <form id="jobForm">
+                        <input id="jobId" type="hidden">
+                        <div class="grid">
+                            <label>
+                                Equipment<select id="jobAsset" required></select>
+                            </label>
+                            <label>
+                                Record type
+                                <select id="jobType">
+                                    <option>Work order</option>
+                                    <option>Maintenance update</option>
+                                    <option>Scheduled service</option>
+                                    <option>Fault report</option>
+                                </select>
+                            </label>
+                            <label>
+                                Reference / work order #<input id="jobRef" maxlength="80">
+                            </label>
+                            <label>
+                                Reported / issued date<input type="date" id="jobDate" required>
+                            </label>
+                            <label>
+                                Issued by / manager<input id="jobIssuer" maxlength="120" required>
+                            </label>
+                            <label>
+                                Assigned to / technician<input id="jobAssigned" maxlength="120">
+                            </label>
+                            <label>
+                                Status
+                                <select id="jobStatus">
+                                    <option>Requested</option>
+                                    <option>Issued</option>
+                                    <option>Scheduled</option>
+                                    <option>In progress</option>
+                                    <option>Awaiting parts</option>
+                                    <option>Completed</option>
+                                    <option>Cancelled</option>
+                                </select>
+                            </label>
+                            <label>
+                                Scheduled maintenance date<input id="jobScheduled" type="date">
+                            </label>
+                            <label>
+                                Date completed<input id="jobCompleted" type="date">
+                            </label>
+                            <label>
+                                Next service due<input id="jobNext" type="date">
+                            </label>
+                        </div>
+                        <label>
+                            Description / maintenance work performed<textarea id="jobNotes" rows="3" required></textarea>
+                        </label>
+                        <div class="buttons">
+                            <button class="secondary" type="button" id="resetJob">Clear</button>
+                            <button class="primary">Save work update</button>
+                        </div>
+                        <p class="message" id="jobMsg" role="status"></p>
+                    </form>
+                </div>
+                <div class="panel">
+                    <h2>Fault and equipment tag-out register</h2>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Reported / inspection</th>
+                                    <th>Fault / supervisor</th>
+                                    <th>Status</th>
+                                    <th>Tag</th>
+                                    <th>Resolution / release</th>
+                                </tr>
+                            </thead>
+                            <tbody id="faultResults"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>Maintenance and work-order log</h2>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Equipment</th>
+                                    <th>Type / ref</th>
+                                    <th>Status</th>
+                                    <th>Description / assignee</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobResults"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <section class="panel" id="safetyOverview" style="margin:20px auto;max-width:1300px"><h2>Daily safety overview</h2><p id="safetyDaily"></p><h3>Upcoming and overdue services</h3><ul id="safetyServices"></ul><p class="hint">An inspection recorded today does not itself establish that equipment is safe for use. Follow site procedures and tag-out status.</p></section>
+<section class="panel" style="margin:20px auto;max-width:1300px"><h2>Equipment history and reports</h2><label for="safetyEquipmentSelect">Equipment</label> <select id="safetyEquipmentSelect"><option value="">Choose equipment</option></select><div id="safetyProfile">Choose equipment to view its history.</div></section>
+<section class="panel" style="margin:20px auto;max-width:1300px"><h2>Recent audit history</h2><div class="tablewrap"><table><thead><tr><th>Melbourne date and time</th><th>Action</th><th>Section</th><th>Record ID</th></tr></thead><tbody id="safetyAudit"></tbody></table></div></section>
+
+<footer>
+            CONTROL · Dandenong South PDC <span>Local browser data · Back up regularly</span>
+        </footer>
+        <dialog id="inspectionDialog">
+            <div class="dialogtop">
+                <h2>Inspection detail</h2>
+                <button id="closeInspection" type="button">Close</button>
+            </div>
+            <div id="inspectionDetail"></div>
+        </dialog>
+        <dialog id="faultDialog">
+            <h2 id="faultTitle">Fault resolution</h2>
+            <form id="faultForm">
+                <input type="hidden" id="faultId">
+                <p id="faultDescription"></p>
+                <label>
+                    Supervisor / manager name<input id="faultSupervisor" required>
+                </label>
+                <label>
+                    Action / repair notes<textarea id="faultAction" required></textarea>
+                </label>
+                <label>
+                    Date repaired<input id="faultRepaired" type="date" required>
+                </label>
+                <label>
+                    Release authorised by (competent / authorised person)<input id="faultAuthoriser" required>
+                </label>
+                <label>
+                    <input id="faultRelease" type="checkbox" required>I confirm repair / assessment and authorisation under local procedure. Remove out-of-service tag for this fault.
+                </label>
+                <div class="buttons">
+                    <button type="button" id="cancelFault">Cancel</button>
+                    <button class="primary">Record repair and release</button>
+                </div>
+            </form>
+        </dialog>
+        <div id="toast" role="status" aria-live="polite"></div>
+    </body>
+</html>

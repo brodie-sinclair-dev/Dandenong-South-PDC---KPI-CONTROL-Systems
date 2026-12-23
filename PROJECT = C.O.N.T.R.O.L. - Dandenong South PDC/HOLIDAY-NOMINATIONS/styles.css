@@ -1,0 +1,56 @@
+:root{--red:#cb001a;--dark:#17212b;--grey:#687581;--line:#dce3e8;--bg:#f3f6f8;--shadow:0 9px 30px #17212b13}*{box-sizing:border-box}body{margin:0;color:var(--dark);background:linear-gradient(#fafbfc,#f1f4f6);font:15px/1.45 'Segoe UI',Arial,sans-serif}.topbar{background:linear-gradient(110deg,#a90018,#d5001c 62%,#ee2741);color:white}.topbar-inner{max-width:1500px;min-height:110px;margin:auto;padding:18px 35px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:16px;color:inherit;text-decoration:none}.brand img{width:75px;height:75px;object-fit:contain}.brand span{display:grid}.brand small{font-size:.69rem;letter-spacing:.12em;font-weight:800;text-transform:uppercase}.brand strong{font-size:1.85rem;letter-spacing:.15em}.brand em{font-size:.78rem;font-style:normal}.clock{font-size:.85rem;text-align:right}.subnav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(35px,calc((100vw - 1430px)/2));background:#fffffff2;border-bottom:1px solid var(--line)}.subnav a{font-weight:800;color:var(--red);text-decoration:none}.navbuttons{display:flex;gap:7px}button{border:1px solid #cbd5dc;background:#fff;color:var(--dark);font:700 .82rem 'Segoe UI',Arial,sans-serif;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--red);color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d5001c55;outline-offset:1px}.primary{background:var(--red);color:white;border-color:var(--red)}.primary:hover{background:#a90018;color:#fff}.secondary{background:#fff}main{max-width:1500px;margin:auto;padding:27px 35px 70px}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(110deg,#fff 68%,#fff0f2);padding:26px 32px;border-radius:22px;box-shadow:var(--shadow)}.eyebrow{text-transform:uppercase;color:var(--red);font-size:.68rem;letter-spacing:.14em;font-weight:850}h1{font-size:clamp(2rem,4vw,3rem);margin:4px 0}h2{font-size:1.35rem;margin:0 0 14px}.hero p,.hint{color:var(--grey);font-size:.85rem}.hero p{margin:0}.yearbox{background:#fff;border-left:4px solid var(--red);padding:13px 17px;border-radius:10px;width:170px}.yearbox input{font-size:1.3rem;border:0}.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin:20px 0}.kpis article{background:white;padding:19px;border-radius:15px;border:1px solid var(--line);border-left:5px solid var(--red);box-shadow:var(--shadow)}.kpis span{display:block;font-size:.69rem;color:var(--grey);font-weight:850;text-transform:uppercase}.kpis strong{font-size:2rem}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 19px}.tabs .active{background:#fff0f2;border-color:var(--red);color:var(--red)}.page{display:none}.page.active{display:block}.panel{background:#fff;border-radius:19px;border:1px solid var(--line);border-top:4px solid var(--red);box-shadow:var(--shadow);padding:24px;margin:0 0 20px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.badge-key{display:flex;gap:6px}.swatch{padding:7px 10px;border-radius:6px;font-size:.72rem;font-weight:850}.al{background:#41ce52}.lsl{background:#ffbd42}.pl{background:#efad88}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:grid;gap:6px;font-size:.75rem;color:#52606c;font-weight:800;text-transform:uppercase;margin:10px 0}input,select,textarea{min-width:0;width:100%;padding:10px;border:1px solid #cbd5dc;border-radius:8px;color:var(--dark);background:white;font:400 .9rem 'Segoe UI',Arial,sans-serif}input,select{height:42px}textarea{resize:vertical}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:13px 0}.message{font-size:.84rem;min-height:22px;color:#116c46}.message.error{color:#ad001b}.state{border-radius:99px;background:#f0f3f5;padding:7px 10px;font-size:.75rem}.tablewrap,.timeline-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:11px}table{border-collapse:collapse;min-width:900px;width:100%}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:middle;font-size:.8rem}th{background:#f0f3f5;text-transform:uppercase;font-size:.7rem;color:#53616c}tr:nth-child(even) td{background:#fafbfc}.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.filters label{min-width:180px}.limits{background:#f1f5f7;border-left:4px solid #efad88;padding:14px;border-radius:7px;line-height:1.9}.timeline{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:.75rem}.timeline th,.timeline td{padding:6px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;min-width:95px;white-space:nowrap}.timeline .person{position:sticky;left:0;background:#fff!important;min-width:180px;z-index:2;text-align:left;font-weight:750}.timeline .headerperson{position:sticky;left:0;background:#af0017;color:white;z-index:3}.timeline .weekhead{background:#b90019;color:white;cursor:pointer}.timeline .weekhead small{font-size:.65rem;display:block}.timeline td.on-al{background:#41ce52!important;font-weight:850}.timeline td.on-lsl{background:#ffbd42!important;font-weight:850}.timeline td.on-pl{background:#efad88!important;font-weight:850}.timeline td.multi{background:#c5abf0!important}.timeline .countrow td{font-weight:850;background:#e4f3e8!important}.timeline .countrow td.over{background:#ffe0e4!important;color:#9b0015}.timeline .countrow td.maxed{background:#ffefd0!important}.timeline .wkselect{outline:3px solid #cb001a;outline-offset:-3px}.badge{display:inline-block;padding:5px 8px;background:#edf1f4;font-weight:750;border-radius:7px}.badge.Approved{background:#dff5e5;color:#167344}.badge.Pending{background:#fff0d0;color:#795000}.badge.Declined{background:#ffe0e5;color:#a00015}footer{padding:22px max(35px,calc((100vw - 1430px)/2));background:#222b32;color:#fff;display:flex;justify-content:space-between;font-size:.8rem}dialog{border:0;border-top:4px solid var(--red);border-radius:14px;padding:24px;box-shadow:0 30px 70px #0005;max-width:min(500px,90vw)}dialog::backdrop{background:#0007}@media(max-width:1000px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){main{padding:15px}.topbar-inner,.hero,footer{flex-direction:column;align-items:flex-start}.topbar-inner{padding:18px}.clock{display:none}.subnav{position:static;padding:9px 16px}.fields{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}.heading{align-items:flex-start;flex-direction:column}.brand strong{font-size:1.45rem}.brand img{width:60px;height:60px}.yearbox{width:100%}}
+
+.al-weeks-panel{padding:16px;margin:14px 0;background:#fff7f8;border:1px solid #f2c5c9;border-left:4px solid var(--red);border-radius:10px}.al-weeks-panel h3{margin:0 0 6px;font-size:1rem}.al-weeks-panel .fields{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:640px){.al-weeks-panel .fields{grid-template-columns:1fr}}
+
+.timeline th.weekhead.blackout-week{background:#4b5563;color:white}.timeline td.blackout-cell{background:#efeaec!important;color:#6f1b2b;font-weight:800}.timeline td.blackout-cell.on-al,.timeline td.blackout-cell.on-lsl,.timeline td.blackout-cell.on-pl{background:#f4a4b0!important;color:#65000d}.blackout-alert{color:#a50019!important;font-weight:800}.peak-tag{display:inline-block;background:#ffe0e4;color:#ad001b;padding:4px 7px;border-radius:6px;font-size:.7rem;font-weight:850}
+/* Additional planning panels, matching existing CONTROL design */
+#enhancedOverview h2:not(:first-child),.panel h2:not(:first-child){margin-top:24px}
+#dailyWeek,#profileStaff{max-width:360px}
+#holidayForm{align-items:end}
+#holidayForm button{height:42px;align-self:end}
+@media print{
+ .topbar,.subnav,.tabs,.actions,button,form,#enhancedOverview,#nominations,#people,footer{display:none!important}
+ body,main,.panel{background:#fff!important;box-shadow:none!important}
+ main{max-width:none;padding:0}
+ .page{display:none!important}#timeline{display:block!important}
+ .timeline-wrap{overflow:visible!important}.timeline{font-size:8px}.timeline th,.timeline td{min-width:45px;padding:3px}
+ @page{size:landscape;margin:8mm}
+}
+
+/* Interactive leave-type filters and variable weekly block selectors */
+.badge-key{flex-wrap:wrap;align-items:center}
+.badge-key .leave-filter{border:2px solid transparent;cursor:pointer;color:#17212b;padding:6px 10px}
+.badge-key .leave-filter[aria-pressed="true"]{border-color:#17212b;box-shadow:0 0 0 2px #fff inset;transform:translateY(-1px)}
+.badge-key .leave-filter:focus-visible{outline:3px solid #17212b;outline-offset:2px}
+.week-choice[hidden]{display:none!important}
+
+/* Public holiday row: independent of leave filters and staffing capacity. */
+.timeline .holiday-row th.person{background:#e8eff9!important;color:#233e65}
+.timeline .holiday-row td{background:#f2f6fb!important;color:#526476;font-weight:700;cursor:pointer}
+.timeline .holiday-row td.has-holiday{background:#dbeafe!important;color:#174578;font-weight:850}
+.timeline .holiday-row td:hover{outline:2px solid #4b79b8;outline-offset:-2px}
+.holiday-details{margin:14px 0 20px}
+.holiday-details h3{font-size:1rem;margin:0 0 10px}
+.holiday-detail-table{min-width:400px}
+
+/* Irreversible staff-record action */
+.danger-outline{color:#ad001b!important;border:1px solid #c90025!important;background:#fff!important}
+.danger-outline:hover{background:#fff1f3!important}
+#staffResults td:last-child{white-space:nowrap}
+#staffResults td:last-child button{margin:2px}
+
+/* Simple print-only roster: replaces the wide weekly matrix when printing. */
+#printRosterSheet{display:none}
+@media print{
+ body{background:white!important;color:#111!important;font:11pt/1.4 Arial,sans-serif!important}
+ body > :not(#printRosterSheet){display:none!important}
+ #printRosterSheet{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+ #printRosterSheet h2{font-size:18pt;margin:0 0 4mm}
+ #printRosterSheet p{font-size:11pt;margin:0 0 6mm}
+ #printRosterSheet table{width:100%;border-collapse:collapse;table-layout:auto}
+ #printRosterSheet th,#printRosterSheet td{border:1px solid #999;padding:7px 10px;text-align:left;vertical-align:top;color:#111!important;background:white!important}
+ #printRosterSheet th{font-weight:bold;background:#eee!important}
+ #printRosterSheet thead{display:table-header-group}
+ #printRosterSheet tr{break-inside:avoid;page-break-inside:avoid}
+ @page{size:A4 portrait;margin:12mm}
+}
