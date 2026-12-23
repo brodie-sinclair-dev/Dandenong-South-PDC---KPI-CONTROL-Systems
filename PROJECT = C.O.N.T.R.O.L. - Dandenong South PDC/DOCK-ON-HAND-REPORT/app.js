@@ -144,6 +144,28 @@ function editDate(date){
  $('#formMessage').textContent='All movements for this date are loaded. Remove unwanted non-INBOUND rows, add new movements, or change the date. Saving replaces this day as one transaction.';
  $('.batch-editor').scrollIntoView({behavior:'smooth',block:'start'});
 }
+// Convert supported CSV dates and times before existing strict movement validation.
+// ISO dates remain unchanged; Australian dates are interpreted as day/month/year.
+function normaliseImportDate(value) {
+ const raw=String(value??'').trim();
+ const au=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+ if(!au)return raw;
+ const [,day,month,year]=au;
+ const iso=`${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;
+ return validatedDate(iso)?iso:raw;
+}
+function normaliseImportTime(value) {
+ const raw=String(value??'').trim();
+ const match=raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+ if(!match)return raw;
+ let hour=Number(match[1]);
+ const minute=Number(match[2]),second=match[3]===undefined?0:Number(match[3]);
+ const period=match[4]?.toUpperCase();
+ if(minute>59||second>59)return raw;
+ if(period){if(hour<1||hour>12)return raw;hour=hour%12+(period==='PM'?12:0);}
+ else if(hour>23)return raw;
+ return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+}
 function validatedDate(iso){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return false;
  const date=new Date(iso+'T00:00:00');return !Number.isNaN(date.valueOf())&&date.getFullYear()===Number(iso.slice(0,4))&&date.getMonth()+1===Number(iso.slice(5,7))&&date.getDate()===Number(iso.slice(8,10));
@@ -239,6 +261,6 @@ $('#confirmDelete').onclick=async e=>{
  }catch(err){alert(`Remove failed: ${err.message}`);}
 };$('#searchInput').oninput=render;$('#dateFrom').onchange=render;$('#dateTo').onchange=render;$('#summaryDate').onchange=dailySummary;$('#printDay').onclick=printDay;$('#refreshAudit').onclick=()=>renderAudit().catch(e=>alert(e.message));$('#facilityFilter').onchange=render;$('#reportMonth').onchange=render;$('#clearFilters').onclick=()=>{$('#searchInput').value='';$('#facilityFilter').value='';$('#dateFrom').value='';$('#dateTo').value='';render()};
 function cell(v){return `"${String(v??'').replaceAll('"','""')}"`}$('#exportButton').onclick=()=>{const cols=['date','time','dutyNumber','facility','total','direct','nonMach','aggScan'],csv=[cols,...monthRows().map(r=>cols.map(c=>c==='aggScan'?(r[c]?'YES':'NO'):r[c]))].map(r=>r.map(cell).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`CONTROL_Dock_On_Hand_${$('#reportMonth').value}.csv`;a.click();URL.revokeObjectURL(a.href)};
-$('#importButton').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>5000000)throw Error('CSV too large');const m=parseCSV((await f.text()).replace(/^\uFEFF/,'')),head=m.shift(),required=['date','time','dutyNumber','facility','total','direct','nonMach','aggScan'];if(!head||required.some(k=>!head.includes(k)))throw Error('CSV columns missing');const ix=Object.fromEntries(head.map((k,i)=>[k,i]));preview(m.map(v=>({date:v[ix.date],time:v[ix.time],dutyNumber:String(v[ix.dutyNumber]||'').toUpperCase(),facility:normaliseFacility(v[ix.facility]),direct:v[ix.direct]===''?NaN:Number(v[ix.direct]),nonMach:v[ix.nonMach]===''?NaN:Number(v[ix.nonMach]),aggScan:normaliseAggregateScan(v[ix.aggScan])})));}catch(err){alert(err.message);}finally{e.target.value='';}};$('#cancelImport').onclick=()=>{$('#importDialog').close();pendingImport=null;};$('#confirmImport').onclick=async()=>{if(!pendingImport)return;$('#confirmImport').disabled=true;try{await insertBatch(pendingImport);records=await all();render();await renderAudit();$('#importDialog').close();pendingImport=null;}catch(e){alert(e.message);}finally{$('#confirmImport').disabled=false;}};
+$('#importButton').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>5000000)throw Error('CSV too large');const m=parseCSV((await f.text()).replace(/^\uFEFF/,'')),head=m.shift(),required=['date','time','dutyNumber','facility','total','direct','nonMach','aggScan'];if(!head||required.some(k=>!head.includes(k)))throw Error('CSV columns missing');const ix=Object.fromEntries(head.map((k,i)=>[k,i]));preview(m.map(v=>({date:normaliseImportDate(v[ix.date]),time:normaliseImportTime(v[ix.time]),dutyNumber:String(v[ix.dutyNumber]||'').toUpperCase(),facility:normaliseFacility(v[ix.facility]),direct:v[ix.direct]===''?NaN:Number(v[ix.direct]),nonMach:v[ix.nonMach]===''?NaN:Number(v[ix.nonMach]),aggScan:normaliseAggregateScan(v[ix.aggScan])})));}catch(err){alert(err.message);}finally{e.target.value='';}};$('#cancelImport').onclick=()=>{$('#importDialog').close();pendingImport=null;};$('#confirmImport').onclick=async()=>{if(!pendingImport)return;$('#confirmImport').disabled=true;try{await insertBatch(pendingImport);records=await all();render();await renderAudit();$('#importDialog').close();pendingImport=null;}catch(e){alert(e.message);}finally{$('#confirmImport').disabled=false;}};
 $('#backupButton').onclick=async()=>{const t=db.transaction(AUDIT,'readonly'),audit=await req(t.objectStore(AUDIT).getAll());await done(t);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({database:DB_NAME,version:DB_VERSION,records,audit},null,2)],{type:'application/json'}));a.download='CONTROL_Dock_On_Hand_Backup.json';a.click();URL.revokeObjectURL(a.href)};$('#restoreButton').onclick=()=>$('#restoreFile').click();$('#restoreFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>10000000)throw Error('Backup too large');const b=JSON.parse(await f.text());if(b.database!==DB_NAME||b.version!==DB_VERSION||!Array.isArray(b.records))throw Error('Incompatible backup');preview(b.records.map(x=>{const r=migrateMovement(x);delete r.id;return r;}));}catch(err){alert(err.message);}finally{e.target.value='';}};
 (async()=>{clock();setInterval(clock,1000);const today=melbourneDate();$('#batchDate').value=today;$('#reportMonth').value=today.slice(0,7);$('#chartYear').value=today.slice(0,4);$('#summaryDate').value=today;$('#facilityFilter').insertAdjacentHTML('beforeend',options());db=await openDb();records=(await all()).map(migrateMovement);addRow({isInbound:true,time:'00:00',dutyNumber:'INBOUND'});render();await renderAudit()})().catch(err=>alert(`Dock On-Hand storage failed: ${err.message}`));
