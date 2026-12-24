@@ -30,6 +30,8 @@
             <a href="../HOME-PAGE/index.html">← Home</a>
             <span>Daily Updates for BP's</span>
             <div class="nav-actions">
+                <button id="importCsv" type="button">Import CSV</button>
+                <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden>
                 <button id="exportCsv" type="button">Export CSV</button>
                 <button id="backupBtn" type="button">Backup</button>
                 <button id="restoreBtn" type="button">Restore</button>
@@ -48,7 +50,17 @@
                     <strong id="todayLabel"></strong>
                 </div>
             </section>
-            <section class="stats" aria-label="Selected reporting year totals">
+            <section class="panel bp-import-panel" id="bpImportPreview" hidden>
+                <h2>Review Daily Updates CSV import</h2>
+                <p id="bpImportSummary" role="status" aria-live="polite"></p>
+                <p class="micro">Existing reporting dates are skipped, not overwritten. Nothing is saved until you confirm.</p>
+                <div id="bpImportIssues" class="bp-import-issues" role="alert"></div>
+                <div class="form-actions bp-import-actions">
+                    <button type="button" id="cancelBpImport" class="outline">Cancel</button>
+                    <button type="button" id="confirmBpImport" class="primary">Import new reports</button>
+                </div>
+              </section>
+              <section class="stats" aria-label="Selected reporting year totals">
                 <article>
                     <span>Total parcel volume</span>
                     <strong id="kParcel">—</strong>
