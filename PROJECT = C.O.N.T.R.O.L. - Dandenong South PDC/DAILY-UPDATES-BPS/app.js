@@ -179,6 +179,55 @@ function renderSummary(){const ms=monthTotals(selectedYear,rows),t=sumMonths(ms)
 function render(){years();renderRegister();renderSummary();reportAnalytics();renderAudit().catch(console.error);}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 function csvCell(v){return `"${String(v??'').replaceAll('"','""')}"`;}
+
+// CSV import accepts the existing Daily Updates detailed export (not monthly summary).
+const BP_CSV_COLUMNS=['date','day','parcel_volume','daily_total_ulds','second_wave_confirmed','second_wave_arrival','second_wave_ulds','third_wave_confirmed','third_wave_arrival','third_wave_ulds','express_weight_kg','comments'];
+let bpImportPending=null;
+function parseBpCsv(text){
+ const out=[];let row=[],field='',quoted=false;const s=String(text).replace(/^\uFEFF/,'');
+ for(let i=0;i<s.length;i++){
+  const ch=s[i];
+  if(ch==='"'){if(quoted&&s[i+1]==='"'){field+='"';i++;}else if(quoted)quoted=false;else if(field==='')quoted=true;else throw Error('Unexpected CSV quotation mark');}
+  else if(ch===','&&!quoted){row.push(field);field='';}
+  else if((ch==='\r'||ch==='\n')&&!quoted){if(ch==='\r'&&s[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()!==''))out.push(row);row=[];field='';}
+  else field+=ch;
+ }
+ if(quoted)throw Error('Unclosed CSV quotation mark');row.push(field);if(row.some(x=>x.trim()!==''))out.push(row);return out;
+}
+function bpImportDate(value){const s=String(value??'').trim(),m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(!m)return s;const iso=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return isDate(iso)?iso:s;}
+function bpImportTime(value){const s=String(value??'').trim();if(!s)return '';const m=s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);if(!m)return s;let hour=Number(m[1]);const minute=Number(m[2]),seconds=m[3]===undefined?0:Number(m[3]),period=m[4]?.toUpperCase();if(minute>59||seconds>59)return s;if(period){if(hour<1||hour>12)return s;hour=hour%12+(period==='PM'?12:0);}else if(hour>23)return s;return `${String(hour).padStart(2,'0')}:${m[2]}`;}
+function bpImportBoolean(value){const s=String(value??'').trim().toLowerCase();if(['yes','true','1','y'].includes(s))return true;if(['no','false','0','n',''].includes(s))return false;throw Error('Invalid wave confirmation: '+value);}
+function bpImportNumber(value){const s=String(value??'').trim();return s===''?null:Number(s.replaceAll(',',''));}
+function clearBpImport(){bpImportPending=null;$('#bpImportPreview').hidden=true;$('#bpImportIssues').textContent='';}
+async function previewBpImport(file){
+ clearBpImport();if(file.size>5*1024*1024)throw Error('CSV exceeds 5 MB');
+ const data=parseBpCsv(await file.text());if(!data.length)throw Error('Empty CSV file');
+ const header=data.shift().map(s=>s.trim());
+ if(header.length!==BP_CSV_COLUMNS.length||BP_CSV_COLUMNS.some((col,i)=>col!==header[i]))throw Error('CSV columns must match Export CSV from Daily Updates for BPs. Monthly summary CSV cannot be imported.');
+ if(data.length>10000)throw Error('CSV exceeds 10,000 reports');
+ const seen=new Set(rows.map(r=>r.date)),fresh=[],issues=[];let skipped=0;
+ data.forEach((cells,index)=>{try{
+  if(cells.length!==BP_CSV_COLUMNS.length)throw Error('Incorrect number of columns');
+  const x=Object.fromEntries(BP_CSV_COLUMNS.map((name,i)=>[name,cells[i]]));
+  const date=bpImportDate(x.date),secondConfirmed=bpImportBoolean(x.second_wave_confirmed),thirdConfirmed=bpImportBoolean(x.third_wave_confirmed);
+  const r=validateRow({date,parcelVolume:bpImportNumber(x.parcel_volume),dailyUlds:bpImportNumber(x.daily_total_ulds),secondConfirmed,secondTime:secondConfirmed?bpImportTime(x.second_wave_arrival):'',secondUlds:secondConfirmed?bpImportNumber(x.second_wave_ulds):null,thirdConfirmed,thirdTime:thirdConfirmed?bpImportTime(x.third_wave_arrival):'',thirdUlds:thirdConfirmed?bpImportNumber(x.third_wave_ulds):null,expressKg:bpImportNumber(x.express_weight_kg),comments:x.comments,actionStatus:'Open',updatedAt:new Date().toISOString()});
+  if(seen.has(r.date)){skipped++;return;}seen.add(r.date);fresh.push(r);
+ }catch(error){issues.push(`Row ${index+2}: ${error.message}`);}});
+ bpImportPending={fresh,issues};$('#bpImportSummary').textContent=`${data.length} rows: ${fresh.length} new, ${skipped} existing/duplicate dates skipped, ${issues.length} rejected. Nothing saved yet.`;
+ $('#bpImportIssues').textContent=issues.slice(0,25).join('\n')+(issues.length>25?`\n...and ${issues.length-25} more issues.`:'');
+ $('#confirmBpImport').disabled=issues.length>0||fresh.length===0;$('#bpImportPreview').hidden=false;$('#bpImportPreview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function commitBpImport(){
+ const pending=bpImportPending;if(!pending||pending.issues.length||!pending.fresh.length)return;
+ $('#confirmBpImport').disabled=true;
+ try{
+  const current=await getRows(),seen=new Set(current.map(r=>r.date));
+  if(pending.fresh.some(r=>seen.has(r.date)))throw Error('Existing dates have changed since preview. Please import again.');
+  const tx=db.transaction([STORE,AUDIT],'readwrite'),finished=complete(tx),store=tx.objectStore(STORE),audit=tx.objectStore(AUDIT),stamp=new Date().toISOString();
+  for(const r of pending.fresh){store.add(r);audit.add({time:stamp,action:'CSV_IMPORT',date:r.date,before:null,after:r,snapshot:r});}
+  await finished;const count=pending.fresh.length;rows=await getRows();clearBpImport();render();message(`${count} daily reports imported successfully.`);
+ }catch(error){alert('CSV import failed: '+error.message);}finally{$('#confirmBpImport').disabled=false;}
+}
 function exportCsv(){const names=['date','day','parcel_volume','daily_total_ulds','second_wave_confirmed','second_wave_arrival','second_wave_ulds','third_wave_confirmed','third_wave_arrival','third_wave_ulds','express_weight_kg','comments'];const entries=rows.filter(r=>r.date.startsWith(String(selectedYear))).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,dayName(r.date),r.parcelVolume??'',r.dailyUlds??'',r.secondConfirmed?'Yes':'No',r.secondTime||'',r.secondConfirmed?r.secondUlds??'':'',r.thirdConfirmed?'Yes':'No',r.thirdTime||'',r.thirdConfirmed?r.thirdUlds??'':'',r.expressKg??'',r.comments||'']);download(`CONTROL_Daily_BP_Updates_${selectedYear}.csv`,'\uFEFF'+[names,...entries].map(line=>line.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');}
 async function backup(){const tx=db.transaction(AUDIT,'readonly'),audit=await reqPromise(tx.objectStore(AUDIT).getAll());await complete(tx);download(`CONTROL_Daily_BP_Backup_${melbourneToday()}.json`,JSON.stringify({database:DB_NAME,version:DB_VERSION,exportedAt:new Date().toISOString(),rows,audit},null,2),'application/json');}
 async function restore(file){if(file.size>25*1024*1024)throw Error('Backup exceeds 25 MB.');const data=JSON.parse(await file.text());const normalized=validateBackup(data);if(!confirm(`Validated ${normalized.length} reports. Supplied audit entries (${data.audit?.length||0}) are checked but not imported. Restore reports? Matching dates will be replaced; other dates retained. Back up current data first.`))return;const tx=db.transaction([STORE,AUDIT],'readwrite'),store=tx.objectStore(STORE),audit=tx.objectStore(AUDIT);for(const r of normalized)store.put(r);audit.add({time:new Date().toISOString(),action:'RESTORE',count:normalized.length});await complete(tx);rows=await getRows();render();alert(`${normalized.length} report(s) restored.`);}
@@ -186,7 +235,7 @@ function wire(){wireCharts();for(const w of ['second','third'])$(`#${w}Confirmed
  $('#dailyForm').addEventListener('submit',async event=>{event.preventDefault();try{const r=formRow();if(!editingDate&&rows.some(x=>x.date===r.date)){message('A report already exists for this date. Use Edit on the existing row.',true);return;}if(editingDate&&editingDate!==r.date)throw Error('An edited report must retain its original reporting date.');const warnings=waveWarnings(r);if(warnings.length&&!confirm('Please review these warnings:\n- '+warnings.join('\n- ')+'\n\nSave anyway?'))return;await save(r,editingDate?'UPDATE':'CREATE');rows=await getRows();selectedYear=Number(r.date.slice(0,4));resetForm();render();message('Daily report saved successfully. You can edit missing values later.');}catch(err){message(err.message,true);}});
  $('#monthFilter').innerHTML='<option value="">All months</option>'+MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');$('#yearSelect').addEventListener('change',()=>{selectedYear=Number($('#yearSelect').value);renderSummary();renderRegister();reportAnalytics();});$('#monthFilter').addEventListener('change',renderRegister);$('#searchInput').addEventListener('input',renderRegister);for(const id of ['rangeFrom','rangeTo','completenessFilter'])$('#'+id).addEventListener('change',()=>{renderRegister();reportAnalytics();});$('#exportMonthly').addEventListener('click',exportMonthlyCsv);$('#printManagement').addEventListener('click',printManagement);
  $('#deleteDialog').addEventListener('close',async()=>{if($('#deleteDialog').returnValue!=='confirm'||!pendingDelete){pendingDelete=null;return;}const date=pendingDelete;pendingDelete=null;try{await remove(date);rows=await getRows();if(editingDate===date)resetForm();render();}catch(err){alert('Delete failed: '+err.message);}});
- $('#exportCsv').addEventListener('click',exportCsv);$('#backupBtn').addEventListener('click',()=>backup().catch(e=>alert(e.message)));$('#restoreBtn').addEventListener('click',()=>$('#restoreInput').click());$('#restoreInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{await restore(file);}catch(err){alert('Restore failed: '+err.message);}finally{e.target.value='';}});
+ $('#exportCsv').addEventListener('click',exportCsv);$('#importCsv').addEventListener('click',()=>$('#importCsvFile').click());$('#importCsvFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{await previewBpImport(f);}catch(err){clearBpImport();alert('CSV preview failed: '+err.message);}finally{e.target.value='';}});$('#cancelBpImport').addEventListener('click',clearBpImport);$('#confirmBpImport').addEventListener('click',commitBpImport);$('#backupBtn').addEventListener('click',()=>backup().catch(e=>alert(e.message)));$('#restoreBtn').addEventListener('click',()=>$('#restoreInput').click());$('#restoreInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{await restore(file);}catch(err){alert('Restore failed: '+err.message);}finally{e.target.value='';}});
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={optionalNonnegative,validWave,validateRow,monthTotals,sumMonths,populated,shown};
 if(typeof document!=='undefined'){
