@@ -34,8 +34,8 @@
             </div>
             <div class="actions">
                 <button type="button" id="printManagement">Print management report</button>
-                <button type="button" id="exportKpis">Export KPIs CSV</button>
-                <button type="button" id="exportComplaints">Export complaints CSV</button>
+                <button type="button" id="importKpis">Import KPIs CSV</button><input type="file" id="importKpisFile" accept=".csv,text/csv" hidden><button type="button" id="exportKpis">Export KPIs CSV</button>
+                <button type="button" id="importComplaints">Import Top 10 CSV</button><input type="file" id="importComplaintsFile" accept=".csv,text/csv" hidden><button type="button" id="exportComplaints">Export complaints CSV</button>
                 <button type="button" id="printBlank">Print blank template</button>
                 <button type="button" id="backup">Backup</button>
                 <button type="button" id="restore">Restore</button>
@@ -343,7 +343,7 @@
                     <p id="targetMessage" role="status"></p>
                 </details>
             </section>
-            <section class="panel restore-panel" id="restorePreview" hidden>
+            <section class="panel import-panel" id="csvImportPreview" hidden><h2 id="csvImportTitle">Review CSV import</h2><p id="csvImportSummary" role="status"></p><p>Existing records are not overwritten. Duplicates are skipped. Nothing is saved until confirmed.</p><div id="csvImportIssues" class="import-issues" role="alert"></div><div class="form-buttons"><button type="button" id="cancelCsvImport" class="secondary">Cancel</button><button type="button" id="confirmCsvImport" class="primary">Import new records</button></div></section><section class="panel restore-panel" id="restorePreview" hidden>
                 <h2>Review backup restoration</h2>
                 <p id="restoreSummary"></p>
                 <p id="restoreIssues"></p>
