@@ -115,3 +115,5 @@ dialog{border:0;border-top:5px solid var(--red);border-radius:16px;padding:24px}
 .hero-stats .hero-card small{font-size:.75rem;line-height:1.4}
 @media(max-width:1000px){.hero{flex-wrap:wrap}.hero-stats{flex-basis:100%}}
 @media(max-width:520px){.hero-stats{grid-template-columns:1fr}}
+
+.import-panel{margin:20px 0;border-top:5px solid var(--red)}.import-panel[hidden]{display:none!important}.import-issues{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;color:#a90018;font-size:.82rem;margin:12px 0}.import-panel .form-buttons{flex-wrap:wrap}
