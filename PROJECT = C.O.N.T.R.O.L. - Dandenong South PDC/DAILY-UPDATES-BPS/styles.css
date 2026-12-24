@@ -32,3 +32,10 @@
 .bp-extra{margin:18px 0;border-top:5px solid var(--red)}.bp-extra h3{margin:20px 0 10px}.bp-extra table{min-width:680px}.toolbar label{font-size:.78rem;font-weight:700}.toolbar label input{display:block}
 
 #dailyForm select{width:100%;border:1px solid #cbd5dc;background:#fff;border-radius:8px;padding:10px 11px;min-height:41px}
+
+/* CSV import review */
+.bp-import-panel{margin:18px 0;border-top:5px solid var(--red);scroll-margin-top:20px}
+.bp-import-panel[hidden]{display:none!important}
+.bp-import-panel h2{margin:0 0 10px}
+.bp-import-issues{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:#a50017;font-size:.82rem;margin:12px 0}
+.bp-import-actions{gap:8px;flex-wrap:wrap}
