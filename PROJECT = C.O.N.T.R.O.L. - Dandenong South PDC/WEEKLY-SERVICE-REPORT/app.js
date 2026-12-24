@@ -509,6 +509,66 @@ async function renderAudit(){if(!db)return;try{const events=(await all(AUDIT)).s
 $('#refreshAudit').onclick=renderAudit;
 $('#reportYear').onchange=()=>{reportYear=Number($('#reportYear').value);render();};
 $('#saveWeeklyTargets').onclick=()=>{const next={};for(const k of ['ftd','eta','nps','odp']){const text=$('#target'+k[0].toUpperCase()+k.slice(1)).value.trim(),n=text===''?NaN:Number(text);if(!Number.isFinite(n)||n<(k==='nps'?-100:0)||n>100){$('#targetMessage').textContent='Enter valid target values.';return;}next[k]=n;}targets=next;try{localStorage.setItem(TARGET_KEY,JSON.stringify(targets));$('#targetMessage').textContent='Targets saved in this browser.';}catch{$('#targetMessage').textContent='Targets active for this session only.';}render();};
+
+// Independent CSV importers match the existing export formats.
+let csvPending=null;
+function parseImportCsv(text){
+ const rows=[];let row=[],field='',quoted=false;const s=text.replace(/^\uFEFF/,'');
+ for(let i=0;i<s.length;i++){
+  const ch=s[i];
+  if(ch==='"'){if(quoted&&s[i+1]==='"'){field+='"';i++;}else if(quoted)quoted=false;else if(field==='')quoted=true;else throw Error('Unexpected CSV quote');}
+  else if(ch===','&&!quoted){row.push(field);field='';}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&s[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}
+  else field+=ch;
+ }
+ if(quoted)throw Error('Unclosed CSV quote');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+function importDate(v){const s=String(v??'').trim(),m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(!m)return s;const iso=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return dateOK(iso)?iso:s;}
+function importNumber(v){const s=String(v??'').trim().replace(/^'(?=-)/,'').replace(/%$/,'').trim();return s===''?NaN:Number(s);}
+function csvKey(row,type){return type==='kpi'?`${row.weekEnding}|${row.contract}`:`${row.weekEnding}|${row.contract}|${row.userId.toUpperCase()}`;}
+function clearCsvPreview(){csvPending=null;$('#csvImportPreview').hidden=true;$('#csvImportIssues').textContent='';}
+async function previewCsv(file,type){
+ clearCsvPreview();if(file.size>5*1024*1024)throw Error('CSV exceeds 5 MB');
+ const rows=parseImportCsv(await file.text());if(!rows.length)throw Error('Empty CSV');
+ const cols=type==='kpi'?['weekEnding','contract',...METRICS]:['weekEnding','contract','userId','networkComplaints','complaintsPerThousand'];
+ const header=rows.shift().map(s=>s.trim());
+ if(header.length!==cols.length||cols.some((c,i)=>c!==header[i]))throw Error('Columns must match the existing '+(type==='kpi'?'KPIs':'Complaints')+' CSV export: '+cols.join(', '));
+ if(rows.length>10000)throw Error('Too many CSV rows (limit 10,000)');
+ const current=type==='kpi'?kpis:complaints,seen=new Set(current.map(r=>csvKey(r,type))),counts=new Map(),fresh=[],issues=[];let skipped=0;
+ if(type==='complaint')for(const r of current){const k=`${r.weekEnding}|${r.contract}`;counts.set(k,(counts.get(k)||0)+1);}
+ rows.forEach((values,i)=>{try{
+  if(values.length!==cols.length)throw Error('Incorrect column count');
+  const raw=Object.fromEntries(cols.map((c,n)=>[c,values[n]]));let r;
+  if(type==='kpi'){
+   r={weekEnding:importDate(raw.weekEnding),contract:raw.contract.trim().toUpperCase()};
+   for(const m of METRICS)r[m]=importNumber(raw[m]);validateKpi(r);
+  }else{
+   r={weekEnding:importDate(raw.weekEnding),contract:raw.contract.trim().toUpperCase(),userId:raw.userId.trim().replace(/^'(?=[=+@-])/,'').toUpperCase(),networkComplaints:importNumber(raw.networkComplaints),complaintsPerThousand:importNumber(raw.complaintsPerThousand)};validateComplaint(r);
+  }
+  const key=csvKey(r,type);if(seen.has(key)){skipped++;return;}
+  if(type==='complaint'){const group=`${r.weekEnding}|${r.contract}`,n=counts.get(group)||0;if(n>=10)throw Error('Top 10 limit exceeded for '+group);counts.set(group,n+1);}
+  seen.add(key);r.updatedAt=new Date().toISOString();fresh.push(r);
+ }catch(e){issues.push(`Row ${i+2}: ${e.message}`);}});
+ csvPending={type,fresh,issues};$('#csvImportTitle').textContent=type==='kpi'?'Review KPI CSV import':'Review Top 10 Complaints CSV import';
+ $('#csvImportSummary').textContent=`${rows.length} rows: ${fresh.length} new, ${skipped} duplicates skipped, ${issues.length} rejected. Nothing saved yet.`;
+ $('#csvImportIssues').textContent=issues.slice(0,25).join('\n')+(issues.length>25?`\n...and ${issues.length-25} more.`:'');
+ $('#confirmCsvImport').disabled=!!issues.length||!fresh.length;$('#csvImportPreview').hidden=false;$('#csvImportPreview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function commitCsv(){
+ const p=csvPending;if(!p||p.issues.length||!p.fresh.length)return;$('#confirmCsvImport').disabled=true;
+ try{
+  const name=p.type==='kpi'?KPI:COMPLAINT,current=await all(name),seen=new Set(current.map(r=>csvKey(r,p.type))),counts=new Map();
+  if(p.type==='complaint')for(const r of current){const key=`${r.weekEnding}|${r.contract}`;counts.set(key,(counts.get(key)||0)+1);}
+  for(const r of p.fresh){const key=csvKey(r,p.type);if(seen.has(key))throw Error('Data changed since preview. Please import again.');seen.add(key);
+   if(p.type==='complaint'){const group=`${r.weekEnding}|${r.contract}`,n=counts.get(group)||0;if(n>=10)throw Error('Top 10 limit changed since preview.');counts.set(group,n+1);}}
+  const tx=db.transaction([name,AUDIT],'readwrite'),finished=done(tx),store=tx.objectStore(name),audit=tx.objectStore(AUDIT),stamp=new Date().toISOString();
+  for(const r of p.fresh){const data={...r};delete data.id;const request=store.add(data);request.onsuccess=()=>audit.add({eventAt:stamp,action:'CSV_IMPORT',entityType:name,entityId:request.result,before:null,snapshot:{...data,id:request.result}});}
+  await finished;kpis=await all(KPI);complaints=await all(COMPLAINT);const n=p.fresh.length,type=p.type;clearCsvPreview();render();$('#reportStatus').textContent=`Imported ${n} new ${type==='kpi'?'KPI':'complaint'} records.`;
+ }catch(e){alert('Import failed: '+e.message);}finally{$('#confirmCsvImport').disabled=false;}
+}
+$('#importKpis').onclick=()=>$('#importKpisFile').click();$('#importComplaints').onclick=()=>$('#importComplaintsFile').click();
+for(const [id,type] of [['importKpisFile','kpi'],['importComplaintsFile','complaint']])$('#'+id).onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await previewCsv(file,type);}catch(err){clearCsvPreview();alert('Import preview failed: '+err.message);}finally{e.target.value='';}};
+$('#cancelCsvImport').onclick=clearCsvPreview;$('#confirmCsvImport').onclick=commitCsv;
 function csvSafe(v){const s=String(v??'');return '"'+(/^[=+@\-\t\r]/.test(s)?"'"+s:s).replaceAll('"','""')+'"';}
 function exportCsvRows(name,rows,cols){const text=[cols.join(','),...rows.map(r=>cols.map(k=>csvSafe(r[k])).join(','))].join('\r\n'),url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 $('#exportKpis').onclick=()=>exportCsvRows('CONTROL-Weekly-KPIs.csv',kpis.filter(r=>!reportYear||r.weekEnding?.startsWith(String(reportYear))),['weekEnding','contract',...METRICS]);
